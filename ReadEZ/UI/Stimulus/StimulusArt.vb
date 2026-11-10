@@ -24,11 +24,22 @@ Public NotInheritable Class StimulusArt
         End Get
     End Property
 
-    ''' <summary>Pixels per millimetre on the patient's screen (Settings > Screens > screen width).</summary>
+    ''' <summary>Pixels per millimetre on the patient's screen (Settings > Screens > screen width; the tablet's own when it is the patient's screen).</summary>
     Public Shared ReadOnly Property PxPerMm As Single
         Get
+            If TabletScreen.IsActive Then Return TabletScreen.PxPerMm
             Dim s = AppHost.Settings
             Return If(s.Screen_Width > 0 AndAlso s.Stimulus_Width > 0, s.Stimulus_Width / CSng(s.Screen_Width), 96 / 25.4F)
+        End Get
+    End Property
+
+    ''' <summary>
+    ''' The finest stripe (pixels) a pattern may use on the patient's screen: 2 on a monitor, more on
+    ''' a tablet, whose browser rescales the picture slightly (finer stripes would shimmer).
+    ''' </summary>
+    Public Shared ReadOnly Property MinStripe As Integer
+        Get
+            Return If(TabletScreen.IsActive, TabletScreen.MinStripe, 2)
         End Get
     End Property
 

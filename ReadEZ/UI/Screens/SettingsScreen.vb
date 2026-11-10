@@ -642,6 +642,7 @@ Public Class SettingsScreen
         _tabletPanel.Visible = m = ModeTablet
         _controlCard.Visible = m <> ModeOne
         _patientCard.Visible = m = ModeTwo
+        If Not _loadingScreens Then ApplyTabletChoice(m)
         ' Two screens chosen with both windows on one monitor: put the patient's on another one
         If m = ModeTwo AndAlso Not _loadingScreens Then
             Dim screens = ScreenLayout.PrimaryLeadingScreens()
@@ -654,6 +655,22 @@ Public Class SettingsScreen
         ShowTablet()
         preview.Invalidate()
         ShowMode()
+    End Sub
+
+    ''' <summary>
+    ''' Turning the tablet on or off takes effect at once (and is saved), without waiting for Save:
+    ''' otherwise choosing "Control screen and tablet" and then going to Tablet devices or straight to
+    ''' a test left the patient's screen on the second monitor. Screen positions still need Save.
+    ''' </summary>
+    Private Sub ApplyTabletChoice(m As Integer)
+        Dim s = AppHost.Settings
+        Dim useTablet = m = ModeTablet
+        If useTablet = s.UseTablet Then Return
+        If Not useTablet Then s.ForceOneScreen = m = ModeOne     ' leaving the tablet: the mode chosen instead
+        TabletScreen.SetEnabled(useTablet)                         ' (saves the settings)
+        If Stimulus.IsOpen Then Stimulus.Window.PlaceOnStimulusScreen()
+        AppHost.MainWindow?.RefreshStatus()
+        ShowTablet()
     End Sub
 
     ''' <summary>The control and patient pickers follow the positions (which may also be typed in).</summary>

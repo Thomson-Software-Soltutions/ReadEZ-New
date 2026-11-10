@@ -1380,10 +1380,10 @@
     "it": "Tablet"
   },
   "dev.turnOnHint": {
-    "en": "To use it, choose \"Control screen and tablet\" in Settings › Screens and Save.",
-    "es": "Para usarla, elija \"Pantalla de control y tableta\" en Ajustes › Pantallas y guarde.",
-    "de": "Zum Verwenden \"Steuerbildschirm und Tablet\" unter Einstellungen › Bildschirme wählen und speichern.",
-    "it": "Per usarlo, scegli \"Schermo di controllo e tablet\" in Impostazioni › Schermi e salva."
+    "en": "To use it, choose \"Control screen and tablet\" in Settings › Screens (it applies straight away).",
+    "es": "Para usarla, elija \"Pantalla de control y tableta\" en Ajustes › Pantallas (se aplica de inmediato).",
+    "de": "Zum Verwenden \"Steuerbildschirm und Tablet\" unter Einstellungen › Bildschirme wählen (gilt sofort).",
+    "it": "Per usarlo, scegli \"Schermo di controllo e tablet\" in Impostazioni › Schermi (si applica subito)."
   },
   "eula.button": {
     "en": "Licence agreement",
@@ -3516,10 +3516,10 @@
     "it": "Novità (mostrate agli utenti prima dell'aggiornamento)"
   },
   "publish.open": {
-    "en": "Build a signed release…",
-    "es": "Crear una versión firmada…",
-    "de": "Signierte Version erstellen…",
-    "it": "Crea una versione firmata…"
+    "en": "Publish update…",
+    "es": "Publicar actualización…",
+    "de": "Update veröffentlichen…",
+    "it": "Pubblica aggiornamento…"
   },
   "publish.output": {
     "en": "Output folder (files to upload)",
@@ -3610,12 +3610,24 @@
     "es": "Pacientes y resultados de ejemplo que se instalan la primera vez que ReadEZ se ejecuta en un ordenador. Nunca se sustituye una base de datos existente, así que las actualizaciones son seguras. Déjelo en blanco para una base de datos vacía.",
     "de": "Beispielpatienten und -ergebnisse, die beim ersten Start von ReadEZ auf einem Computer installiert werden. Eine vorhandene Datenbank wird nie ersetzt, Updates sind also sicher. Leer lassen für eine leere Datenbank.",
     "it": "Pazienti e risultati di esempio installati la prima volta che ReadEZ viene avviato su un computer. Un database esistente non viene mai sostituito, quindi gli aggiornamenti sono sicuri. Lasciare vuoto per un database vuoto."
+  },
+  "publish.section.output": {
+    "en": "Output",
+    "es": "Salida",
+    "de": "Ausgabe",
+    "it": "Output"
+  },
+  "publish.unsignedNote": {
+    "en": "ReadEZ is released unsigned. Installed copies check each downloaded installer against the size and SHA-256 written in update.json.",
+    "es": "ReadEZ se publica sin firmar. Las copias instaladas comprueban cada instalador descargado con el tamaño y el SHA-256 de update.json.",
+    "de": "ReadEZ wird unsigniert veröffentlicht. Installierte Kopien prüfen jeden heruntergeladenen Installer anhand der Größe und des SHA-256 in update.json.",
+    "it": "ReadEZ viene pubblicato senza firma. Le copie installate controllano ogni programma di installazione scaricato con la dimensione e lo SHA-256 in update.json."
   },
   "publish.subtitle": {
-    "en": "Build and sign the installer, then write update.json ready to upload",
-    "es": "Compilar y firmar el instalador y crear update.json para subirlo",
-    "de": "Installationsprogramm erstellen und signieren, dann update.json zum Hochladen schreiben",
-    "it": "Creare e firmare il programma di installazione, poi scrivere update.json da caricare"
+    "en": "Build the installer, then write update.json ready to upload",
+    "es": "Compila el instalador y escribe update.json listo para subir",
+    "de": "Installer erstellen und update.json zum Hochladen schreiben",
+    "it": "Crea il programma di installazione e scrive update.json pronto per il caricamento"
   },
   "publish.timestamp": {
     "en": "Timestamp server",
@@ -5262,10 +5274,10 @@
     "it": "Due schermi: lo schermo del paziente è il tablet."
   },
   "settings.mode.tabletOn": {
-    "en": "Control screen and tablet: you use screen {0}; the patient's screen is the tablet. Until the tablet connects, tests use screen {0} as one screen.",
-    "es": "Pantalla de control y tableta: usted usa la pantalla {0}; la pantalla del paciente es la tableta. Hasta que la tableta se conecte, las pruebas usan la pantalla {0} como una sola pantalla.",
-    "de": "Steuerbildschirm und Tablet: Sie verwenden Bildschirm {0}; der Bildschirm des Patienten ist das Tablet. Bis das Tablet verbunden ist, laufen die Tests auf Bildschirm {0} als ein Bildschirm.",
-    "it": "Schermo di controllo e tablet: tu usi lo schermo {0}; lo schermo del paziente è il tablet. Finché il tablet non si collega, i test usano lo schermo {0} come schermo unico."
+    "en": "Control screen and tablet: you use screen {0}; the patient's screen is the tablet. Nothing is shown on a second monitor; until the tablet connects, the patient's view appears only in the test screen.",
+    "es": "Pantalla de control y tableta: usted usa la pantalla {0}; la pantalla del paciente es la tableta. No se muestra nada en un segundo monitor; hasta que la tableta se conecte, la vista del paciente aparece solo en la pantalla de prueba.",
+    "de": "Steuerbildschirm und Tablet: Sie verwenden Bildschirm {0}; der Patientenbildschirm ist das Tablet. Auf einem zweiten Monitor wird nichts angezeigt; bis das Tablet verbunden ist, erscheint die Patientenansicht nur im Testbildschirm.",
+    "it": "Schermo di controllo e tablet: usi lo schermo {0}; lo schermo del paziente è il tablet. Su un secondo monitor non viene mostrato nulla; finché il tablet non si collega, la vista del paziente appare solo nella schermata del test."
   },
   "settings.mode.two": {
     "en": "Two screens: the patient's screen has a monitor of its own.",
@@ -5664,10 +5676,10 @@
     "it": "Nessun ID studio: apri Tablet per inserirlo e collegare il tablet."
   },
   "settings.tablet.notSaved": {
-    "en": "Save to start using the tablet as the patient's screen.",
-    "es": "Guarde para empezar a usar la tableta como pantalla del paciente.",
-    "de": "Speichern, um das Tablet als Bildschirm des Patienten zu verwenden.",
-    "it": "Salva per iniziare a usare il tablet come schermo del paziente."
+    "en": "Choose \"Control screen and tablet\" to use the tablet as the patient's screen.",
+    "es": "Elija \"Pantalla de control y tableta\" para usar la tableta como pantalla del paciente.",
+    "de": "\"Steuerbildschirm und Tablet\" wählen, um das Tablet als Bildschirm des Patienten zu verwenden.",
+    "it": "Scegli \"Schermo di controllo e tablet\" per usare il tablet come schermo del paziente."
   },
   "settings.tablet.off": {
     "en": "Off: the patient's screen is the monitor set below.",

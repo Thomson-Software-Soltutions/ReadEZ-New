@@ -7,7 +7,7 @@ Imports System.IO
 '
 '   Sections
 '     Colour tests   - which colour tests are offered: overlays, lenses, computer
-'     Releases       - build the signed installer and update.json (PublishUpdateDialog)
+'     Releases       - build the installer and update.json (PublishUpdateDialog)
 '     Help topics    - add, delete and reorder help topics and set their videos (HelpTopicsDialog)
 '     Online help    - the web address of the online help (Help > Online help)
 '     Maintenance    - change the password, import ReadEZ 2020's settings (RZSettings.ini) and
@@ -132,7 +132,7 @@ Public Class AdminDialog
         Return Section("admin.onlineHelp.title", col)
     End Function
 
-    ''' <summary>Releases: build the signed installer and update.json (PublishUpdateDialog).</summary>
+    ''' <summary>Releases: build the installer and update.json (PublishUpdateDialog).</summary>
     Private Function BuildReleases() As Control
         Dim col = Ui.Column()
         Dim intro = Ui.Label("admin.releases.intro", muted:=True)

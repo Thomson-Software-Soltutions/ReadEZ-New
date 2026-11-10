@@ -14,7 +14,8 @@ Imports System.Globalization
 '
 '   How it narrows down (a "ternary search" for the peak of the discomfort curve, on a log scale):
 '     The range starts at 0.5 c/deg (or 3 cycles across a patch) to 16 c/deg (or 2 pixels per
-'     stripe, the finest the screen can show). The two patterns are at one third and two thirds
+'     stripe, the finest the screen can show; 3 on a tablet, whose browser rescales the picture
+'     slightly, so finer stripes shimmer). The two patterns are at one third and two thirds
 '     of the range (in octaves), sides at random. The less uncomfortable one's outer third is
 '     dropped; "about the same" keeps the middle third. The range shrinks by a third each time:
 '     about 7 choices take 5 octaves down to a third of an octave. The result is the middle of
@@ -22,7 +23,8 @@ Imports System.Globalization
 '     ones actually shown.
 '
 '   The cycles per degree depend on the viewing distance (asked for, 40 cm by default) and the
-'   screen's size (Settings > General > the patient's screen width in mm).
+'   screen's size (Settings > General > the patient's screen width in mm; on a tablet its own pixel
+'   density, TabletScreen.PxPerMm).
 '   The frequency found is the test's PatternCpd (with PatternDistanceCm); the search itself goes in
 '   AutoScore ("PG;lo=...;hi=...;n=...;done=...;trials=..."). The colour pattern tests (overlays,
 '   lenses, computer) then show this pattern instead of the reading text (ReadingScene.PatternStripe).
@@ -342,9 +344,9 @@ Public NotInheritable Class PatternGlareStep
         Return (lo, hi, n, done)
     End Function
 
-    ''' <summary>The stripe height in whole pixels nearest to a frequency (a cycle is two stripes).</summary>
+    ''' <summary>The stripe height in whole pixels nearest to a frequency (a cycle is two stripes), never finer than the screen shows steadily.</summary>
     Public Shared Function StripeFor(cpd As Double, ppd As Double) As Integer
-        Return Math.Max(1, CInt(Math.Round(ppd / (2 * cpd))))
+        Return Math.Max(StimulusArt.MinStripe, CInt(Math.Round(ppd / (2 * cpd))))
     End Function
 
     Private Shared Function CpdOf(stripe As Integer, ppd As Double) As Double
@@ -362,9 +364,10 @@ Public NotInheritable Class PatternGlareStep
         _scene.Highlight = -1
         Dim ppd = PixelsPerDegree()
         Dim side = GratingScene.PatchRect(StimulusArt.ScreenSize, 0).Height
-        ' At least 3 cycles across a patch; at least 2 pixels per stripe
+        ' At least 3 cycles across a patch; at least 2 pixels per stripe (3 or 4 on a tablet)
         Dim lo = Math.Max(MinCpd, 3 * ppd / Math.Max(1, side))
-        Dim hi = Math.Min(MaxCpd, ppd / 4)
+        Dim hi = Math.Min(MaxCpd, ppd / (2 * StimulusArt.MinStripe))
+        Log.Info($"Pattern glare: {StimulusArt.PxPerMm:0.00} px/mm, {ppd:0.0} px/deg, {lo:0.00} - {hi:0.00} c/deg")
         If hi < lo * 2 Then hi = lo * 2
         _lo = Math.Log(lo, 2)
         _hi = Math.Log(hi, 2)

@@ -2,7 +2,6 @@ Option Strict On
 
 Imports System.IO
 Imports System.Reflection
-Imports System.Runtime.InteropServices
 Imports System.Text
 Imports System.Text.Json
 Imports System.Text.RegularExpressions
@@ -14,23 +13,19 @@ Imports System.Text.RegularExpressions
 '     1. writes the new version into <Version> in ReadEZ\ReadEZ.vbproj ("Increase" adds 1
 '        to the last number)
 '     2. publishes ReadEZ (self-contained, 64-bit) into ReadEZSetup\obj\publish\Release
-'     3. signs ReadEZ.exe and
-'        accepts a process of that name signed with the Thomson certificate - and signs it and
-'        ReadEZ.dll with signtool and the .pfx
-'     4. builds ReadEZSetup.wixproj from that folder (AppPrePublished=true) and signs the MSI
-'     5. copies the MSI to the output folder as ReadEZ-Setup-<version>.msi, writes update.json
+'     3. builds ReadEZSetup.wixproj from that folder (AppPrePublished=true)
+'     4. copies the MSI to the output folder as ReadEZ-Setup-<version>.msi, writes update.json
 '        next to it (version, file, size, SHA-256, notes) and opens the folder, ready to upload
+'   ReadEZ is released unsigned: installed copies check a downloaded installer against the size
+'   and SHA-256 in update.json (UpdateService.Verify), so no certificate or signtool is needed.
 '   Starter database: a database with example patients and results can be chosen. It is
 '   copied (with SQLite's backup, so a database that is open is copied whole) into the published
 '   program as Starter\Database\ReadEZ.db. ReadEZ installs it only the first time it runs on
 '   a computer, and never over an existing database (StandardFiles), so updates leave the
 '   user's patients alone.
-'   dotnet and signtool are started directly rather than from MSBuild Exec tasks: those run
-'   temporary .cmd files, which AVG's Behavior Shield blocked as "IDP.Generic".
-'   "Use an existing installer" does step 5 for an MSI built some other way.
-'
-'   The certificate password is kept encrypted for this Windows user (DPAPI), and given to signtool
-'   directly, so it never appears in the settings file or the build log.
+'   dotnet is started directly rather than from MSBuild Exec tasks: those run temporary .cmd
+'   files, which AVG's Behavior Shield blocked as "IDP.Generic".
+'   "Use an existing installer" does step 4 for an MSI built some other way.
 ' ====================================================================================================
 
 Public Class PublishUpdateDialog
@@ -41,10 +36,6 @@ Public Class PublishUpdateDialog
     Private ReadOnly txtSolution As New TextField
     Private ReadOnly txtVersion As New TextField
     Private ReadOnly txtNotes As New TextField(multiline:=True)
-    Private ReadOnly txtPfx As New TextField
-    Private ReadOnly txtPassword As New TextField
-    Private ReadOnly txtSignTool As New TextField
-    Private ReadOnly txtTimestamp As New TextField
     Private ReadOnly txtOutput As New TextField
     Private ReadOnly txtStarter As New TextField
     Private ReadOnly txtLog As New TextBox With {.Multiline = True, .ReadOnly = True, .ScrollBars = ScrollBars.Both, .WordWrap = False,
@@ -56,7 +47,7 @@ Public Class PublishUpdateDialog
 
     Public Sub New()
         SetTitle("publish.title", "publish.subtitle")
-        ClientSize = New Size(960, 870)
+        ClientSize = New Size(960, 820)
         ' Everything fits the window: two cards side by side, the build output below them
         Body.AutoScroll = False
 
@@ -92,17 +83,16 @@ Public Class PublishUpdateDialog
         release.RowStyles(release.RowCount - 1).SizeType = SizeType.Percent
         release.RowStyles(release.RowCount - 1).Height = 100
 
-        ' ----- Signing and output (right) -----
-        Dim signing = FieldColumn()
-        signing.Controls.Add(FieldRow("publish.pfx", txtPfx, BrowseButton(txtPfx, folder:=False, filter:="Certificate (*.pfx;*.p12)|*.pfx;*.p12|All files (*.*)|*.*")))
-        txtPassword.Box.UseSystemPasswordChar = True
-        signing.Controls.Add(FieldRow("publish.password", txtPassword, Nothing))
-        signing.Controls.Add(FieldRow("publish.timestamp", txtTimestamp, Nothing))
-        signing.Controls.Add(FieldRow("publish.signtool", txtSignTool, BrowseButton(txtSignTool, folder:=False, filter:="signtool.exe|signtool.exe|Programs (*.exe)|*.exe")))
-        signing.Controls.Add(FieldRow("publish.output", txtOutput, BrowseButton(txtOutput, folder:=True, filter:="")))
+        ' ----- Output (right) -----
+        Dim output = FieldColumn()
+        output.Controls.Add(FieldRow("publish.output", txtOutput, BrowseButton(txtOutput, folder:=True, filter:="")))
         ' Starter database (new installations only; blank = an empty database)
-        signing.Controls.Add(FieldRow("publish.starterDb", txtStarter, BrowseButton(txtStarter, folder:=False, filter:="ReadEZ database (*.db)|*.db|All files (*.*)|*.*")))
+        output.Controls.Add(FieldRow("publish.starterDb", txtStarter, BrowseButton(txtStarter, folder:=False, filter:="ReadEZ database (*.db)|*.db|All files (*.*)|*.*")))
         _tip.SetToolTip(txtStarter.Box, Loc.T("publish.starterDbNote"))
+        Dim unsigned = Ui.Label("publish.unsignedNote", muted:=True)
+        unsigned.Margin = New Padding(0, 6, 0, 0)
+        output.Controls.Add(unsigned)
+        AddHandler output.SizeChanged, Sub() unsigned.MaximumSize = New Size(Math.Max(100, output.ClientSize.Width - 4), 0)
 
         ' ----- Build output (bottom) -----
         txtLog.Dock = DockStyle.Fill
@@ -110,10 +100,10 @@ Public Class PublishUpdateDialog
         Dim grid As New TableLayoutPanel With {.Dock = DockStyle.Fill, .ColumnCount = 2, .RowCount = 2, .BackColor = Color.Transparent}
         grid.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50))
         grid.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50))
-        grid.RowStyles.Add(New RowStyle(SizeType.Absolute, 500))
+        grid.RowStyles.Add(New RowStyle(SizeType.Absolute, 450))
         grid.RowStyles.Add(New RowStyle(SizeType.Percent, 100))
         grid.Controls.Add(SectionCard("publish.section.release", release, New Padding(0, 0, 6, 12)), 0, 0)
-        grid.Controls.Add(SectionCard("publish.section.signing", signing, New Padding(6, 0, 0, 12)), 1, 0)
+        grid.Controls.Add(SectionCard("publish.section.output", output, New Padding(6, 0, 0, 12)), 1, 0)
         Dim logCard = SectionCard("publish.log", txtLog, New Padding(0))
         grid.Controls.Add(logCard, 0, 1)
         grid.SetColumnSpan(logCard, 2)
@@ -205,10 +195,6 @@ Public Class PublishUpdateDialog
         txtSolution.Text = If(a.Publish_SolutionFolder <> "" AndAlso Directory.Exists(a.Publish_SolutionFolder), a.Publish_SolutionFolder, FindSolutionFolder())
         txtOutput.Text = If(a.Publish_OutputFolder <> "", a.Publish_OutputFolder,
                             If(txtSolution.Text <> "", Path.Combine(txtSolution.Text, "Releases"), ""))
-        txtPfx.Text = a.Publish_PfxFile
-        txtPassword.Text = Dpapi.Unprotect(a.Publish_PfxPassword)
-        txtSignTool.Text = If(a.Publish_SignTool <> "" AndAlso File.Exists(a.Publish_SignTool), a.Publish_SignTool, FindSignTool())
-        txtTimestamp.Text = If(a.Publish_TimestampUrl = "", "http://timestamp.digicert.com", a.Publish_TimestampUrl)
         txtStarter.Text = a.Publish_StarterDatabase
         txtVersion.Text = If(ReadProjectVersion(), AppHost.VersionNumber)
     End Sub
@@ -219,10 +205,6 @@ Public Class PublishUpdateDialog
         a.UpdateUrl = If(String.Equals(url, UpdateService.DefaultUpdateUrl, StringComparison.OrdinalIgnoreCase), "", url)
         a.Publish_SolutionFolder = txtSolution.Text.Trim()
         a.Publish_OutputFolder = txtOutput.Text.Trim()
-        a.Publish_PfxFile = txtPfx.Text.Trim()
-        a.Publish_PfxPassword = Dpapi.Protect(txtPassword.Text)
-        a.Publish_SignTool = txtSignTool.Text.Trim()
-        a.Publish_TimestampUrl = txtTimestamp.Text.Trim()
         a.Publish_StarterDatabase = txtStarter.Text.Trim()
         AppHost.SaveAdmin()
     End Sub
@@ -234,27 +216,6 @@ Public Class PublishUpdateDialog
             If File.Exists(Path.Combine(d.FullName, "ReadEZ.sln")) OrElse File.Exists(Path.Combine(d.FullName, "ReadEZ.slnx")) Then Return d.FullName
             d = d.Parent
         End While
-        Return ""
-    End Function
-
-    ''' <summary>The newest signtool.exe from the Windows SDK.</summary>
-    Private Shared Function FindSignTool() As String
-        Dim kits = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Windows Kits", "10", "bin")
-        Try
-            If Directory.Exists(kits) Then
-                Dim best = Directory.GetDirectories(kits).
-                    Select(Function(d) (Dir:=d, Ver:=UpdateService.ParseVersion(Path.GetFileName(d)))).
-                    Where(Function(x) x.Ver IsNot Nothing AndAlso File.Exists(Path.Combine(x.Dir, "x64", "signtool.exe"))).
-                    OrderByDescending(Function(x) x.Ver).FirstOrDefault()
-                If best.Dir IsNot Nothing Then Return Path.Combine(best.Dir, "x64", "signtool.exe")
-                Dim flat = Path.Combine(kits, "x64", "signtool.exe")
-                If File.Exists(flat) Then Return flat
-            End If
-            Dim ack = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Windows Kits", "10", "App Certification Kit", "signtool.exe")
-            If File.Exists(ack) Then Return ack
-        Catch ex As Exception
-            Log.Warn("FindSignTool: " & ex.Message)
-        End Try
         Return ""
     End Function
 
@@ -361,13 +322,9 @@ Public Class PublishUpdateDialog
         Return v
     End Function
 
-    ''' <summary>The program's file name in the installer.</summary>
-    Private Const ReleasedExeName As String = "ReadEZ.exe"
-
     ''' <summary>
     ''' Runs a program and shows its output in the log. Programs are started directly (not through
     ''' MSBuild's temporary .cmd files, which antivirus programs such as AVG block as suspicious).
-    ''' shownArgs is what the log shows (without the certificate password).
     ''' </summary>
     Private Async Function RunAsync(exe As String, args As String, shownArgs As String) As Task(Of Integer)
         AppendLog("> " & Path.GetFileName(exe) & " " & shownArgs)
@@ -385,32 +342,10 @@ Public Class PublishUpdateDialog
         End Using
     End Function
 
-    ''' <summary>Signs files with signtool and the .pfx certificate. Returns True if it worked.</summary>
-    Private Async Function SignAsync(description As String, ParamArray files As String()) As Task(Of Boolean)
-        Dim pfx = txtPfx.Text.Trim()
-        Dim ts = txtTimestamp.Text.Trim()
-        Dim common = $"sign /f ""{pfx}"" {{0}} /fd SHA256" & If(ts = "", "", $" /tr ""{ts}"" /td SHA256") &
-                     $" /d ""{description}"" " & String.Join(" ", files.Select(Function(f) $"""{f}"""))
-        Dim pw = If(txtPassword.Text = "", "", $"/p ""{txtPassword.Text}""")
-        Dim code = Await RunAsync(txtSignTool.Text.Trim(), String.Format(common, pw), String.Format(common, If(pw = "", "", "/p ********")))
-        Return code = 0
-    End Function
-
     Private Async Function BuildAndPublishAsync() As Task
         If _busy Then Return
         Dim v = CheckBeforePublish(needSource:=True)
         If v Is Nothing Then Return
-        Dim pfx = txtPfx.Text.Trim()
-        If pfx = "" Then
-            If Not Ask.YesNoWarning(Me, "publish.unsignedConfirm") Then Return
-        ElseIf Not File.Exists(pfx) Then
-            Ask.Warn(Me, "publish.noPfx", pfx)
-            Return
-        End If
-        If pfx <> "" AndAlso Not File.Exists(txtSignTool.Text.Trim()) Then
-            Ask.Warn(Me, "publish.noSignTool")
-            Return
-        End If
         If Not CheckStarterDatabase() Then Return
 
         StoreValues()
@@ -448,22 +383,7 @@ Public Class PublishUpdateDialog
             ' Starter database (installed on new installations only)
             AddStarterDatabase(published)
 
-            ' 2. Sign the program
-            Dim exe = Path.Combine(published, ReleasedExeName)
-            If pfx <> "" Then
-                If Not Await SignAsync("ReadEZ", exe, Path.Combine(published, "ReadEZ.dll")) Then
-                    Ask.Warn(Me, "publish.notSigned")
-                    Return
-                End If
-            End If
-            Dim exeSig = CodeSigning.Check(exe)
-            AppendLog($"{ReleasedExeName}: " & Describe(exeSig))
-            If pfx <> "" AndAlso Not exeSig.IsIntact Then
-                Ask.Warn(Me, "publish.notSigned")
-                Return
-            End If
-
-            ' 3. Pack the installer from that folder (the setup project doesn't publish or sign again)
+            ' 2. Pack the installer from that folder (the setup project doesn't publish again)
             Dim wixArgs = $"build ""{SetupProject}"" -c Release --no-incremental -nologo -v:m -p:AppPrePublished=true"
             If Await RunAsync("dotnet", wixArgs, wixArgs) <> 0 Then
                 Ask.Warn(Me, "publish.buildFailed")
@@ -477,13 +397,7 @@ Public Class PublishUpdateDialog
                 Return
             End If
 
-            ' 4. Sign the installer
-            If pfx <> "" AndAlso Not Await SignAsync("ReadEZ installer", msi.FullName) Then
-                Ask.Warn(Me, "publish.notSigned")
-                Return
-            End If
-
-            ' 5. Copy to the output folder with update.json
+            ' 3. Copy to the output folder with update.json
             WriteRelease(msi.FullName, v)
         Catch ex As Exception
             Log.Error("Publish update", ex)
@@ -555,10 +469,6 @@ Public Class PublishUpdateDialog
         AppendLog(line)
     End Sub
 
-    Private Shared Function Describe(sig As SignatureInfo) As String
-        Return sig.Describe()
-    End Function
-
     ''' <summary>"Use an existing installer": an MSI built another way, with the version in the box.</summary>
     Private Sub PublishExisting()
         If _busy Then Return
@@ -580,13 +490,6 @@ Public Class PublishUpdateDialog
     ''' <summary>Copies the MSI to the output folder, writes update.json and opens the folder.</summary>
     Private Sub WriteRelease(msiSource As String, v As Version)
         Dim versionText = UpdateService.VersionText(v)
-        Dim msiSig = CodeSigning.Check(msiSource)
-        AppendLog("Installer: " & Describe(msiSig))
-        If msiSig.IsSigned AndAlso Not msiSig.IsIntact Then
-            ' Installed (signed) copies refuse an installer that was changed after signing
-            If Not Ask.YesNoWarning(Me, "publish.signatureInvalid", $"0x{msiSig.ErrorCode:X8}") Then Return
-        End If
-
         Dim outDir = txtOutput.Text.Trim()
         Directory.CreateDirectory(outDir)
         Dim fileName = $"ReadEZ-Setup-{versionText}.msi"
@@ -623,69 +526,4 @@ Public Class PublishUpdateDialog
 
 #End Region
 
-End Class
-
-''' <summary>Encrypts a secret for the current Windows user (Data Protection API).</summary>
-Friend NotInheritable Class Dpapi
-    Private Sub New()
-    End Sub
-
-    <StructLayout(LayoutKind.Sequential)>
-    Private Structure DATA_BLOB
-        Public cbData As Integer
-        Public pbData As IntPtr
-    End Structure
-
-    <DllImport("crypt32.dll", SetLastError:=True, CharSet:=CharSet.Unicode)>
-    Private Shared Function CryptProtectData(ByRef pDataIn As DATA_BLOB, szDataDescr As String, pOptionalEntropy As IntPtr,
-                                             pvReserved As IntPtr, pPromptStruct As IntPtr, dwFlags As Integer, ByRef pDataOut As DATA_BLOB) As Boolean
-    End Function
-
-    <DllImport("crypt32.dll", SetLastError:=True, CharSet:=CharSet.Unicode)>
-    Private Shared Function CryptUnprotectData(ByRef pDataIn As DATA_BLOB, pszDataDescr As IntPtr, pOptionalEntropy As IntPtr,
-                                               pvReserved As IntPtr, pPromptStruct As IntPtr, dwFlags As Integer, ByRef pDataOut As DATA_BLOB) As Boolean
-    End Function
-
-    <DllImport("kernel32.dll")>
-    Private Shared Function LocalFree(hMem As IntPtr) As IntPtr
-    End Function
-
-    Private Const CRYPTPROTECT_UI_FORBIDDEN As Integer = 1
-
-    Public Shared Function Protect(text As String) As String
-        If String.IsNullOrEmpty(text) Then Return ""
-        Try
-            Return Convert.ToBase64String(Run(Encoding.UTF8.GetBytes(text), protect:=True))
-        Catch ex As Exception
-            Log.Warn("DPAPI protect: " & ex.Message)
-            Return ""
-        End Try
-    End Function
-
-    Public Shared Function Unprotect(stored As String) As String
-        If String.IsNullOrEmpty(stored) Then Return ""
-        Try
-            Return Encoding.UTF8.GetString(Run(Convert.FromBase64String(stored), protect:=False))
-        Catch ex As Exception
-            Return ""
-        End Try
-    End Function
-
-    Private Shared Function Run(data As Byte(), protect As Boolean) As Byte()
-        Dim input As New DATA_BLOB With {.cbData = data.Length, .pbData = Marshal.AllocHGlobal(data.Length)}
-        Dim output As New DATA_BLOB
-        Try
-            Marshal.Copy(data, 0, input.pbData, data.Length)
-            Dim ok = If(protect,
-                        CryptProtectData(input, "ReadEZ", IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, CRYPTPROTECT_UI_FORBIDDEN, output),
-                        CryptUnprotectData(input, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, CRYPTPROTECT_UI_FORBIDDEN, output))
-            If Not ok Then Throw New ComponentModel.Win32Exception(Marshal.GetLastWin32Error())
-            Dim result(output.cbData - 1) As Byte
-            Marshal.Copy(output.pbData, result, 0, output.cbData)
-            Return result
-        Finally
-            Marshal.FreeHGlobal(input.pbData)
-            If output.pbData <> IntPtr.Zero Then LocalFree(output.pbData)
-        End Try
-    End Function
 End Class

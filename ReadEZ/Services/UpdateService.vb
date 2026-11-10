@@ -13,7 +13,7 @@ Imports System.Threading
 '
 '   The server holds two files in one folder (written by Admin > Publish update):
 '     update.json                      what the newest version is
-'     ReadEZ-Setup-<version>.msi   its installer (signed)
+'     ReadEZ-Setup-<version>.msi   its installer
 '
 '   update.json:
 '     { "product": "ReadEZ", "version": "3.0.1", "released": "2026-10-27",
@@ -21,9 +21,8 @@ Imports System.Threading
 '       "sha256": "<hex>", "notes": "What has changed" }
 '   "file" is relative to update.json (an absolute "url" may be given instead).
 '
-'   Installing: the installer is downloaded to %TEMP%, its size, SHA-256 and signature are checked
-'   (it must be intact and signed with the same certificate as the running program, when that is
-'   signed - Thomson's certificate is self-signed, so Windows' own trust is not required), then
+'   Installing: the installer is downloaded to %TEMP%, its size and SHA-256 are checked against
+'   update.json (ReadEZ is released unsigned, so there is no signature to check), then
 '   a small script waits for ReadEZ to close, runs the installer (Windows asks for permission)
 '   and starts ReadEZ again. The installer is a Windows Installer upgrade: it replaces only
 '   the program folder. Settings (%AppData%\ReadEZ), the licence, the databases and the
@@ -194,7 +193,7 @@ Public NotInheritable Class UpdateService
         Return target
     End Function
 
-    ''' <summary>Size, SHA-256 and signature of a downloaded installer.</summary>
+    ''' <summary>Size and SHA-256 of a downloaded installer (as listed in update.json).</summary>
     Private Shared Sub Verify(file As String, info As UpdateInfo)
         Dim length = New FileInfo(file).Length
         If info.Size > 0 AndAlso length <> info.Size Then
@@ -204,20 +203,16 @@ Public NotInheritable Class UpdateService
             Dim hash = FileSha256(file)
             If hash <> info.Sha256 Then Throw New InvalidDataException(Loc.T("update.badHash"))
         End If
-        Dim program = CodeSigning.Program
-        Dim installer = CodeSigning.Check(file)
-        Log.Info("Update installer: " & installer.Describe())
-        If program.IsSigned Then
-            ' A released copy only runs an installer that is intact and signed with the same
-            ' certificate as itself (Thomson's self-signed certificate is not trusted by Windows,
-            ' so "valid" in Windows' sense is not required)
-            If Not installer.IsIntact OrElse Not CodeSigning.SameCertificate(program, installer) Then
-                Throw New InvalidDataException(Loc.T("update.badSignature"))
-            End If
-        ElseIf Not installer.IsIntact Then
-            Log.Warn("Update installer is not signed (accepted because this build is not signed either)")
-        End If
     End Sub
+
+    ''' <summary>The running program's .exe (started again after the update).</summary>
+    Public Shared ReadOnly Property ProgramFile As String
+        Get
+            Dim p = Environment.ProcessPath
+            If String.IsNullOrEmpty(p) Then p = Path.Combine(AppContext.BaseDirectory, "ReadEZ.exe")
+            Return p
+        End Get
+    End Property
 
     Public Shared Function FileSha256(file As String) As String
         Using s = IO.File.OpenRead(file)
@@ -231,7 +226,7 @@ Public NotInheritable Class UpdateService
     ''' </summary>
     Public Shared Sub StartInstall(msiFile As String)
         Dim pid = Environment.ProcessId
-        Dim exe = CodeSigning.ProgramFile
+        Dim exe = ProgramFile
         Dim logFile = Path.Combine(DownloadFolder, "install.log")
         Dim script = Path.Combine(DownloadFolder, "install-update.cmd")
         Dim sb As New StringBuilder

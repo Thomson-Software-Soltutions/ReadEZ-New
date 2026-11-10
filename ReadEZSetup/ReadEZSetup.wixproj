@@ -6,21 +6,18 @@
     Building this project (Release):
       1. publishes ReadEZ (self-contained, 64-bit, so the target PC does not need the .NET
          runtime installed) into obj\publish\Release,
-      2. signs ReadEZ.exe and ReadEZ.dll with your certificate,
-      3. packs everything in the publish folder into ReadEZ-Setup.msi, and
-      4. signs the .msi.
+      2. packs everything in the publish folder into ReadEZ-Setup.msi.
+    ReadEZ is released unsigned; installed copies check a download against the size and SHA-256
+    in update.json.
 
-    Normally you don't build this yourself: Admin > Publish update builds it with the signing
-    details filled in, then writes update.json and opens the folder to upload.
+    Normally you don't build this yourself: Admin > Publish update builds it, then writes
+    update.json and opens the folder to upload.
 
     The installer's version is read from the published ReadEZ.dll, so it always matches
     <Version> in ReadEZ.vbproj. Windows only upgrades an installation when the version is higher.
 
-    Signing: pass the certificate as properties, and its password in an environment variable
-    (so it never appears in a build log):
-        set READEZ_SIGN_PASSWORD=...
-        dotnet build ReadEZSetup\ReadEZSetup.wixproj -c Release -p:SignPfx="C:\path\cert.pfx" -p:SignTool="C:\...\signtool.exe"
-    Without SignPfx the installer is built unsigned (fine for testing).
+    By hand:
+        dotnet build ReadEZSetup\ReadEZSetup.wixproj -c Release
   -->
 
   <PropertyGroup>
@@ -34,10 +31,6 @@
     <!-- true = include the .NET runtime (bigger .msi, nothing else to install) -->
     <AppSelfContained>true</AppSelfContained>
 
-    <SignPfx Condition="'$(SignPfx)' == ''">$(READEZ_SIGN_PFX)</SignPfx>
-    <SignTool Condition="'$(SignTool)' == ''">signtool.exe</SignTool>
-    <SignTimestampUrl Condition="'$(SignTimestampUrl)' == ''">http://timestamp.digicert.com</SignTimestampUrl>
-
     <PublishedExeName>ReadEZ.exe</PublishedExeName>
   </PropertyGroup>
 
@@ -46,7 +39,7 @@
     <PackageReference Include="WixToolset.Util.wixext" Version="5.0.2" />
   </ItemGroup>
 
-  <!-- Publish the app and sign it. Skipped when Admin > Publish update has already done this
+  <!-- Publish the app. Skipped when Admin > Publish update has already done this
        itself (AppPrePublished=true). -->
   <Target Name="PublishReadEZ" Condition="'$(AppPrePublished)' != 'true'">
     <RemoveDir Directories="$(AppPublishDir)" />
@@ -55,11 +48,6 @@
     <Error Condition="!Exists('$(AppPublishDir)$(PublishedExeName)')" Text="Publishing did not produce $(PublishedExeName) in $(AppPublishDir)." />
     <Warning Condition="!Exists('$(AppPublishDir)Starter')" Text="No starter set: put the reading texts, letter templates and starter database in ReadEZ\Deploy\Starter." />
     <Warning Condition="!Exists('$(AppPublishDir)ReadEZHelp.chm')" Text="ReadEZHelp.chm is missing - build Help\ReadEZ Help (see How to build the help file.html) and copy it into ReadEZ\Deploy." />
-
-    <Message Importance="high" Condition="'$(SignPfx)' != ''" Text="Signing $(PublishedExeName) and ReadEZ.dll with $(SignPfx)" />
-    <Exec Condition="'$(SignPfx)' != ''" EchoOff="true"
-          Command="&quot;$(SignTool)&quot; sign /f &quot;$(SignPfx)&quot; /p &quot;%READEZ_SIGN_PASSWORD%&quot; /fd SHA256 /tr &quot;$(SignTimestampUrl)&quot; /td SHA256 /d &quot;ReadEZ&quot; &quot;$(AppPublishDir)$(PublishedExeName)&quot; &quot;$(AppPublishDir)ReadEZ.dll&quot;" />
-    <Warning Condition="'$(SignPfx)' == ''" Text="ReadEZ is NOT signed (no SignPfx)." />
   </Target>
 
   <!-- Pass the published folder and its version to Package.wxs -->
@@ -76,13 +64,6 @@
     </PropertyGroup>
 
     <Message Importance="high" Text="Packing ReadEZ $(ReadEZVersion) from $(AppPublishDir)" />
-  </Target>
-
-  <!-- Sign the finished .msi; Admin > Publish update checks the signature before using it -->
-  <Target Name="SignInstaller" AfterTargets="Build" Condition="'$(SignPfx)' != '' And '$(AppPrePublished)' != 'true'">
-    <Message Importance="high" Text="Signing $(TargetPath)" />
-    <Exec EchoOff="true"
-          Command="&quot;$(SignTool)&quot; sign /f &quot;$(SignPfx)&quot; /p &quot;%READEZ_SIGN_PASSWORD%&quot; /fd SHA256 /tr &quot;$(SignTimestampUrl)&quot; /td SHA256 /d &quot;ReadEZ installer&quot; &quot;$(TargetPath)&quot;" />
   </Target>
 
 </Project>

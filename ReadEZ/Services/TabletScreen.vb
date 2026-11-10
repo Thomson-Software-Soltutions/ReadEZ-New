@@ -55,6 +55,40 @@ Public NotInheritable Class TabletScreen
         End Get
     End Property
 
+    ''' <summary>
+    ''' The tablet's pixels per millimetre, in the pixels its pictures are drawn in (as it reports
+    ''' its size). Used for the spatial frequencies of the patterns (cycles per degree).
+    '''   - Calibrated in Near Chart (Tablet devices): that value.
+    '''   - Otherwise estimated from the size it reports. iPads have 264 pixels an inch (the mini 326),
+    '''     and browsers usually report half that ("CSS pixels", 132 / 163 an inch): a long side over
+    '''     1600 is taken as real pixels, otherwise as CSS pixels.
+    ''' </summary>
+    Public Shared ReadOnly Property PxPerMm As Single
+        Get
+            Dim d = _link?.Current
+            If d Is Nothing Then Return 132 / 25.4F
+            If d.Calibrated AndAlso d.PixelsPerMM.HasValue AndAlso d.PixelsPerMM.Value > 0 Then Return d.PixelsPerMM.Value
+            Dim longSide = Math.Max(d.Width, d.Height), shortSide = Math.Min(d.Width, d.Height)
+            Dim realPixels = longSide > 1600
+            Dim aspect = If(shortSide > 0, longSide / CDbl(shortSide), 1.33)
+            Dim mini = aspect > 1.5                        ' iPad mini: 1133 x 744 (1.52); the others 1.33 - 1.44
+            Dim ppi = If(mini, 163, 132) * If(realPixels, 2, 1)
+            Return ppi / 25.4F
+        End Get
+    End Property
+
+    ''' <summary>
+    ''' The finest stripe the tablet should be sent, in its pixels. The tablet's browser usually
+    ''' rescales the picture slightly (toolbars, rounding), and 2-pixel stripes then shimmer
+    ''' (aliasing); 3 pixels stay steady. On real pixels (a long side over 1600) 4.
+    ''' </summary>
+    Public Shared ReadOnly Property MinStripe As Integer
+        Get
+            Dim sz = ScreenSize
+            Return If(Math.Max(sz.Width, sz.Height) > 1600, 4, 3)
+        End Get
+    End Property
+
     ''' <summary>The device's name (for the top bar and Settings).</summary>
     Public Shared ReadOnly Property DeviceName As String
         Get
@@ -98,8 +132,8 @@ Public NotInheritable Class TabletScreen
     Public Shared Sub Apply()
         Dim active = IsActive
         Dim w = Stimulus.Window
-        If active Then
-            If w.Visible Then w.Hide()
+        If AppHost.Settings.UseTablet Then
+            If w.Visible Then w.Hide()          ' (also while waiting for the tablet to connect)
         ElseIf Not w.Visible AndAlso (ScreenLayout.IsTwoScreenMode() OrElse w.IsInFront) Then
             w.Show()                         ' (one screen: stays hidden until a test brings it forward)
         End If

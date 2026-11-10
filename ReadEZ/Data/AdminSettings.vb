@@ -47,12 +47,6 @@ Public NotInheritable Class AdminSettings
     Public Publish_SolutionFolder As String = ""
     ''' <summary>Folder the installer and update.json are written to, ready to upload.</summary>
     Public Publish_OutputFolder As String = ""
-    ''' <summary>Code-signing certificate (.pfx).</summary>
-    Public Publish_PfxFile As String = ""
-    ''' <summary>Its password, encrypted for this Windows user (DPAPI); never stored as text.</summary>
-    Public Publish_PfxPassword As String = ""
-    Public Publish_SignTool As String = ""
-    Public Publish_TimestampUrl As String = "http://timestamp.digicert.com"
     ''' <summary>ReadEZ database put in the installer as the starter database for new installations ("" = none).</summary>
     Public Publish_StarterDatabase As String = ""
 

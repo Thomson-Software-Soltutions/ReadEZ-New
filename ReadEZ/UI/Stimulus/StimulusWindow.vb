@@ -50,6 +50,22 @@ Public NotInheritable Class StimulusWindow
         ShowLogo()
     End Sub
 
+    ''' <summary>True while the tablet is chosen as the patient's screen (Settings > Screens).</summary>
+    Public Shared ReadOnly Property TabletChosen As Boolean
+        Get
+            Return AppHost.Settings IsNot Nothing AndAlso AppHost.Settings.UseTablet
+        End Get
+    End Property
+
+    ''' <summary>
+    ''' While the tablet is chosen the computer's patient window stays hidden, whoever asks to show it
+    ''' (Show, SetFront, Visible = True ...): the patient sees the tablet, the clinician the test screen's copy.
+    ''' </summary>
+    Protected Overrides Sub SetVisibleCore(value As Boolean)
+        If value AndAlso TabletChosen Then value = False
+        MyBase.SetVisibleCore(value)
+    End Sub
+
     Protected Overrides ReadOnly Property ShowWithoutActivation As Boolean
         Get
             Return True
@@ -87,7 +103,7 @@ Public NotInheritable Class StimulusWindow
         ' Two screens: always shown on its own monitor (not while a tablet is the patient's screen).
         If Not _ownMonitor AndAlso Not _forcedFront Then
             If Visible Then Hide()
-        ElseIf _ownMonitor AndAlso Not Visible AndAlso Not TabletScreen.IsActive AndAlso IsHandleCreated Then
+        ElseIf _ownMonitor AndAlso Not Visible AndAlso Not TabletChosen AndAlso IsHandleCreated Then
             Show()
         End If
         Invalidate()
@@ -104,6 +120,7 @@ Public NotInheritable Class StimulusWindow
 
     ''' <summary>One screen: brings the window in front of the clinician's window (F11), or sends it back.</summary>
     Public Sub SetFront(front As Boolean)
+        If front AndAlso TabletChosen Then front = False     ' the patient uses the tablet
         _forcedFront = front
         UpdateTopMost()
         ShowPointer()
@@ -136,7 +153,7 @@ Public NotInheritable Class StimulusWindow
     End Sub
 
     Private Sub UpdateTopMost()
-        Dim want = Not _topMostSuspended AndAlso (_forcedFront OrElse (_ownMonitor AndAlso _inUse.Count > 0))
+        Dim want = Not _topMostSuspended AndAlso Not TabletChosen AndAlso (_forcedFront OrElse (_ownMonitor AndAlso _inUse.Count > 0))
         If TopMost = want Then Return
         ' Changing TopMost activates this window; give the focus back to the clinician's window.
         Dim active = Form.ActiveForm
@@ -385,7 +402,7 @@ Public NotInheritable Class Stimulus
                 ' able to come in front of it.
                 Dim unused = _window.Handle             ' (created now; shown only when needed)
                 ' Two screens: shown on its own monitor. One screen: hidden until a test asks for it.
-                If _window.HasOwnMonitor AndAlso Not TabletScreen.IsActive Then _window.Show()
+                If _window.HasOwnMonitor AndAlso Not StimulusWindow.TabletChosen Then _window.Show()
             End If
             Return _window
         End Get

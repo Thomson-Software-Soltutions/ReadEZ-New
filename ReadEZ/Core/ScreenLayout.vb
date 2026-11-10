@@ -63,9 +63,10 @@ Public NotInheritable Class ScreenLayout
     Public Shared Function IsTwoScreenMode() As Boolean
         Dim s = AppHost.Settings
         If s Is Nothing Then Return False
-        If TabletScreen.IsActive Then Return True     ' a tablet is the patient's screen
+        ' Tablet chosen: the tablet is the patient's screen, connected yet or not. The test screen
+        ' shows the copy, and the computer's own patient window never opens on a monitor.
+        If s.UseTablet Then Return True
         If s.ForceOneScreen Then Return False         ' one screen chosen, even with a second monitor
-        If s.UseTablet Then Return False              ' tablet chosen but not connected yet: one screen meanwhile
         Dim stim = s.StimulusBounds
         If Not IsOnScreen(stim) Then stim = PrimaryLeadingScreens().Last().Bounds
         Dim ctl = s.ControlBounds
@@ -79,14 +80,13 @@ Public NotInheritable Class ScreenLayout
     ''' </summary>
     Public Shared Function PatientScreenRect() As Rectangle
         Dim s = AppHost.Settings
-        If Not TabletScreen.IsActive Then
-            If s.ForceOneScreen Then Return OneScreenMonitor().Bounds
-            If s.UseTablet Then                        ' waiting for the tablet: the control screen meanwhile
-                Dim ctl = s.ControlBounds
-                If Not IsOnScreen(ctl) Then ctl = Screen.PrimaryScreen.WorkingArea
-                Return ScreenOf(ctl).Bounds
-            End If
+        If s.UseTablet Then
+            ' The window is never shown while the tablet is chosen; keep it off the second monitor anyway
+            Dim ctl = s.ControlBounds
+            If Not IsOnScreen(ctl) Then ctl = Screen.PrimaryScreen.WorkingArea
+            Return ScreenOf(ctl).Bounds
         End If
+        If s.ForceOneScreen Then Return OneScreenMonitor().Bounds
         Dim r = s.StimulusBounds
         If Not IsOnScreen(r) Then r = PrimaryLeadingScreens().Last().Bounds
         Return r

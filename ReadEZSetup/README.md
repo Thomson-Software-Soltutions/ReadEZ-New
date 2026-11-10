@@ -7,14 +7,14 @@ Visual Studio needs the free **HeatWave** extension to open `.wixproj` projects.
 
 1. Settings > Admin > **Publish update…**
 2. Select **Increase** (or type the new version). This writes `<Version>` in `ReadEZ\ReadEZ.vbproj`.
-3. Type what has changed, check the certificate details, and select **Build and publish**.
-   This publishes ReadEZ, signs `ReadEZ.exe`/`ReadEZ.dll`, packs and signs the MSI, then writes
-   `ReadEZ-Setup-<version>.msi` and `update.json` to the output folder and opens it.
+3. Type what has changed and select **Build and publish**. This publishes ReadEZ, packs the MSI,
+   then writes `ReadEZ-Setup-<version>.msi` and `update.json` to the output folder and opens it.
 4. Upload **both files** to `https://www.thomson-software-solutions.com/updates/readez/`
    (`UpdateService.DefaultUpdateUrl`), replacing the old `update.json`.
 
 Installed copies check `update.json` when they start (and from Help > Check for updates), download
-the MSI, check its SHA-256 and signature, close, install and restart.
+the MSI, check its size and SHA-256 against `update.json`, close, install and restart.
+ReadEZ is not code-signed, so no certificate or signtool is needed.
 
 ## What an update changes
 
@@ -39,8 +39,4 @@ and copy `ReadEZHelp.chm` into `ReadEZ\Deploy` so it is installed beside `ReadEZ
 
 ## Building by hand
 
-    set READEZ_SIGN_PASSWORD=...
-    dotnet build ReadEZSetup\ReadEZSetup.wixproj -c Release -p:SignPfx="C:\path\cert.pfx" -p:SignTool="C:\...\signtool.exe"
-
-Without `SignPfx` the MSI is unsigned (fine for testing; installed copies then refuse signed
-updates and vice versa).
+    dotnet build ReadEZSetup\ReadEZSetup.wixproj -c Release

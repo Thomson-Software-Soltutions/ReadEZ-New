@@ -31,7 +31,7 @@
     <Product>ReadEZ</Product>
     <Company>Thomson Software Solutions</Company>
     <Copyright>© Thomson Software Solutions</Copyright>
-    <Version>3.0.3</Version>
+    <Version>3.1.0</Version>
     <Nullable>Disable</Nullable>
     <!-- Only used once, to read the licence saved by ReadEZ 2020 (tssRZ.dll, LicenceService.vb) -->
     <EnableUnsafeBinaryFormatterSerialization>true</EnableUnsafeBinaryFormatterSerialization>

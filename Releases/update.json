@@ -1,9 +1,9 @@
 {
   "product": "ReadEZ",
-  "version": "3.0.3",
-  "released": "2026-11-10",
-  "file": "ReadEZ-Setup-3.0.3.msi",
-  "size": 117944158,
-  "sha256": "E9259BD3E90FC47D454DD5C1B386858C9BB7E751862B6628F74E107002B8249C",
-  "notes": ""
+  "version": "3.1.0",
+  "released": "2026-12-10",
+  "file": "ReadEZ-Setup-3.1.0.msi",
+  "size": 119111896,
+  "sha256": "FFA93EE3908C16A3405F704E3602752D3911701546B60ED0117E36A9F9211C2D",
+  "notes": "What's New:\r\n\r\n- Preparatory work for a new way to license the application. \r\n- This is still in development, and will be made available to users as soon as it is ready."
 }

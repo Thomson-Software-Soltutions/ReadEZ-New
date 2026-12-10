@@ -48,6 +48,12 @@
     <PackageReference Include="System.Data.SQLite.Core" Version="1.0.119" />
     <!-- QR codes for linking a tablet (Devices screen), as Thomson Near Chart -->
     <PackageReference Include="QRCoder" Version="1.6.0" />
+    <!-- Microsoft.Identity.Client (MSAL): licence window > Account, signing in with a Thomson Software Solutions
+         customer account (TSS Customers tenant) in the browser.
+         Microsoft.Identity.Client.Extensions.Msal: keeps that sign-in between starts (Account.cache, encrypted
+         for the Windows user), so the customer doesn't sign in every time. Keep both on the same version. -->
+    <PackageReference Include="Microsoft.Identity.Client" Version="4.72.1" />
+    <PackageReference Include="Microsoft.Identity.Client.Extensions.Msal" Version="4.72.1" />
   </ItemGroup>
 
   <!-- DevExpress: printed reports and letters only (preview, print, PDF / Word export, e-mail) -->

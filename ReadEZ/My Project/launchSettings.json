@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "ReadEZ": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "TSS_LICENCE_SERVER": "https://localhost:3000"
+      }
+    }
+  }
+}

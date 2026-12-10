@@ -30,10 +30,14 @@ Public Class LicenceDialog
     Inherits DialogBase
 
     ' The pages, in the order of the switch at the top. Account and Online are both online licences
-    ' (LicenceService.IsOffline = False); only Offline changes the licence mode.
-    Private Const TabAccount As Integer = 0
-    Private Const TabOnline As Integer = 1
-    Private Const TabOffline As Integer = 2
+    ' (LicenceService.IsOffline = False); only Offline changes the licence mode. The Account page is only there when
+    ' switched on in Admin (AdminSettings.AccountLicensing_Enabled, while the CRM is in development) or when this
+    ' computer is already licensed from an account; without it the switch is Online | Offline, as before.
+    Private ReadOnly _showAccount As Boolean = AppHost.Admin IsNot Nothing AndAlso AppHost.Admin.AccountLicensing_Enabled OrElse
+                                               LicenceService.Data?.OL_Server = LicenceServer.Crm
+    Private ReadOnly TabAccount As Integer = If(_showAccount, 0, -1)
+    Private ReadOnly TabOnline As Integer = If(_showAccount, 1, 0)
+    Private ReadOnly TabOffline As Integer = If(_showAccount, 2, 1)
 
     Private ReadOnly _mode As LicenceDialogMode
     Private ReadOnly segKind As New SegmentedControl
@@ -122,7 +126,7 @@ Public Class LicenceDialog
 
         Dim stack = Ui.Column()
         stack.Dock = DockStyle.Top
-        segKind.SetOptions("licence.account", "licence.online", "licence.offline")
+        If _showAccount Then segKind.SetOptions("licence.account", "licence.online", "licence.offline") Else segKind.SetOptions("licence.online", "licence.offline")
         segKind.Margin = New Padding(0, 4, 0, 16)
         stack.Controls.Add(segKind)
         BuildAccount()
@@ -164,8 +168,8 @@ Public Class LicenceDialog
         ' Account, the simplest way to licence it.
         Dim d0 = LicenceService.Data
         segKind.SelectedIndex = If(LicenceService.IsOffline, TabOffline,
-                                If(d0.OL_Server = LicenceServer.Crm, TabAccount,
-                                If(LicenceService.HasOnlineActivation OrElse d0.OL_LicenceCode <> "", TabOnline, TabAccount)))
+                                If(d0.OL_Server = LicenceServer.Crm AndAlso _showAccount, TabAccount,
+                                If(LicenceService.HasOnlineActivation OrElse d0.OL_LicenceCode <> "" OrElse Not _showAccount, TabOnline, TabAccount)))
         AddHandler segKind.SelectedIndexChanged, Sub() SwitchKind()
 
         ' Service shortcut kept from the previous version: Shift + right-click on the header

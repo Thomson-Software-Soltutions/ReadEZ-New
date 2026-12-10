@@ -71,6 +71,24 @@
     "de": "Angebotene Farbtests",
     "it": "Test del colore disponibili"
   },
+  "admin.licensing.account": {
+    "en": "Show licensing by signing in to a customer account (in development)",
+    "es": "Mostrar la activación iniciando sesión en una cuenta de cliente (en desarrollo)",
+    "de": "Lizenzierung durch Anmeldung mit einem Kundenkonto anzeigen (in Entwicklung)",
+    "it": "Mostra l'attivazione tramite accesso a un account cliente (in sviluppo)"
+  },
+  "admin.licensing.intro": {
+    "en": "Ways the program can be licensed (licence window).",
+    "es": "Formas de activar la licencia del programa (ventana Licencia).",
+    "de": "Möglichkeiten, das Programm zu lizenzieren (Lizenzfenster).",
+    "it": "Modi di attivare la licenza del programma (finestra Licenza)."
+  },
+  "admin.licensing.title": {
+    "en": "Licensing",
+    "es": "Licencias",
+    "de": "Lizenzierung",
+    "it": "Licenze"
+  },
   "admin.onlineHelp.intro": {
     "en": "The web address of the ReadEZ help made with HelpNDoc. Help > Online help opens it. (Put ReadEZHelp.chm in the program folder for Help > Help contents.)",
     "es": "La dirección web de la ayuda de ReadEZ creada con HelpNDoc. Ayuda > Ayuda en línea la abre. (Coloque ReadEZHelp.chm en la carpeta del programa para Ayuda > Contenido de la ayuda.)",

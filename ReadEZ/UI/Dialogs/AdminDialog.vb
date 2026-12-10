@@ -7,6 +7,7 @@ Imports System.IO
 '
 '   Sections
 '     Colour tests   - which colour tests are offered: overlays, lenses, computer
+'     Licensing      - show the Account tab of the licence window (in development)
 '     Releases       - build the installer and update.json (PublishUpdateDialog)
 '     Help topics    - add, delete and reorder help topics and set their videos (HelpTopicsDialog)
 '     Online help    - the web address of the online help (Help > Online help)
@@ -25,6 +26,9 @@ Public Class AdminDialog
     Private ReadOnly chkLenses As ThemedCheckBox = ThemedCheckBox.Create("mode.lenses")
     Private ReadOnly chkComputer As ThemedCheckBox = ThemedCheckBox.Create("mode.computer")
 
+    ' Licensing (the licence window's Account tab)
+    Private ReadOnly chkAccountLicensing As ThemedCheckBox = ThemedCheckBox.Create("admin.licensing.account")
+
     Public Sub New()
         SetTitle("admin.title", "admin.subtitle")
         ClientSize = New Size(800, 760)
@@ -32,6 +36,7 @@ Public Class AdminDialog
         Dim stack As New FlowLayoutPanel With {.Dock = DockStyle.Top, .AutoSize = True, .FlowDirection = FlowDirection.TopDown,
                                                .WrapContents = False, .BackColor = Color.Transparent}
         stack.Controls.Add(BuildModules())
+        stack.Controls.Add(BuildLicensing())
         stack.Controls.Add(BuildReleases())
         stack.Controls.Add(BuildHelpVideos())
         stack.Controls.Add(BuildOnlineHelp())
@@ -75,6 +80,17 @@ Public Class AdminDialog
             row.Controls.Add(c)
         Next
         Return Section("admin.modules.title", row)
+    End Function
+
+    ''' <summary>Licensing: the Account tab of the licence window (in development).</summary>
+    Private Function BuildLicensing() As Control
+        Dim col = Ui.Column()
+        Dim intro = Ui.Label("admin.licensing.intro", muted:=True)
+        intro.MaximumSize = New Size(ContentWidth, 0)
+        intro.Margin = New Padding(0, 0, 0, 10)
+        col.Controls.Add(intro)
+        col.Controls.Add(chkAccountLicensing)
+        Return Section("admin.licensing.title", col)
     End Function
 
     Private Function BuildMaintenance() As Control
@@ -159,6 +175,7 @@ Public Class AdminDialog
         chkOverlay.Checked = a.OverlayTest_Enabled
         chkLenses.Checked = a.LensTest_Enabled
         chkComputer.Checked = a.ComputerTest_Enabled
+        chkAccountLicensing.Checked = a.AccountLicensing_Enabled
     End Sub
 
     Private Sub StoreValues()
@@ -167,6 +184,7 @@ Public Class AdminDialog
         a.OverlayTest_Enabled = chkOverlay.Checked
         a.LensTest_Enabled = chkLenses.Checked
         a.ComputerTest_Enabled = chkComputer.Checked
+        a.AccountLicensing_Enabled = chkAccountLicensing.Checked
     End Sub
 
     Private Sub SaveAndClose()

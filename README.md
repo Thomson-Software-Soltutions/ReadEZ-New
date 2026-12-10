@@ -19,8 +19,9 @@ installer, updates, licence, backups and help — without eye tracking.
 
 Visual Studio 2022 (17.12+) with the .NET 8 SDK, DevExpress 24.2 (printing only; set `DevExpressBin`
 in `ReadEZ.vbproj` if it is not in the default folder) and, for the installer, the HeatWave extension.
-Open `ReadEZ.sln` and build. Releases are made from inside the program: Settings > Admin >
-Publish update (see `ReadEZSetup\README.md`).
+Open `ReadEZ.sln` and build. NuGet restores `System.Data.SQLite.Core`, `QRCoder`, and `Microsoft.Identity.Client` +
+`Microsoft.Identity.Client.Extensions.Msal` (licence: signing in with a customer account). Releases are made from
+inside the program: Settings > Admin > Publish update (see `ReadEZSetup\README.md`).
 
 Before the first release:
 
@@ -41,7 +42,7 @@ Before the first release:
 | `UI\Stimulus\` | The patient's screen (`StimulusWindow`), reading text layout (`ReadingScene`), the 15 standard reading texts |
 | `UI\Dialogs\`, `UI\Framework\` | Dialogs and the shared Eye Dynamix controls/theme; `ReadEZColourCheck` is the colour calibration |
 | `Reports\` | Report and parent/teacher letters (`ReadEZReport`, DevExpress XtraPrinting) |
-| `Services\` | Licence (`RZ-` serials, imports `tssRZ.dll`), updates, help file and help topics, code signing |
+| `Services\` | Licence (`RZ-` serials, imports `tssRZ.dll`; `AccountLicenceService` for customer account sign-in), updates, help file and help topics, code signing |
 | `Localisation\Strings.json` | All UI text in en / es / de / it |
 
 ### One or two screens
@@ -83,6 +84,30 @@ importing the same file again adds only new rows. It is offered on first run (fo
 or the usual ReadEZ 2020 folders) and available from File > Import a ReadEZ 2020 database, Settings >
 Data and Admin. A backup is made first. `RZSettings.ini` (text, timings, screens, palette) is imported
 from Admin > Maintenance.
+
+## Product licence
+
+The licence window (Help > Licence, or at start-up when needed) has three pages:
+
+* **Account** (only when switched on in Admin > Licensing while the CRM is in development, or when the computer is
+  already licensed this way): the customer signs in with their Thomson Software Solutions account in the browser,
+  chooses the customer and address when there is a choice, and an available licence on the account is activated for
+  this computer. The sign-in is kept between starts (`Account.cache`, encrypted for the Windows user, and
+  `Account.json` in `%AppData%\ReadEZ`). See `Services\AccountLicenceService.vb`.
+* **Online licence**: e-mail plus licence key.
+* **Offline**: serial number (`RZ-`) and activation code, and the 3-day trial.
+
+**Licence servers:** licence keys use the old server, `https://licensing.thomson-cloud.com`. Signing in with a customer
+account uses the new one, `https://crm-api.thomson-software-solutions.com` (`crm-licensing-api`), which then also checks
+and deactivates that licence. The two don't share a database, so `Licence.json` records which server a licence is on
+(`OL_Server`: `thomson-cloud` or `crm`; missing in older files = `thomson-cloud`). See `LicenceServer` in
+`Services\LicenceService.vb`. A licence with no expiry date never expires.
+
+**Testing against the local `crm-licensing-api`** (Debug builds only): set the environment variable
+`TSS_LICENCE_SERVER` to `https://localhost:3000` in the project's Debug launch profile (Properties > Debug > Open debug
+launch profiles UI > Environment variables). Without it, Debug builds use the live server too. It replaces the new
+server only; licence keys still go to the old one. The log says when it is used. Release builds ignore it. The local
+API needs `DESKTOP_SIGN_IN_API_CLIENT_ID` set, and licences for ReadEZ's product token.
 
 ## Data on the user's PC
 

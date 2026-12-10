@@ -2651,6 +2651,198 @@
     "de": "Falscher Aktivierungscode – bitte versuchen Sie es erneut.",
     "it": "Codice di attivazione errato. Riprova."
   },
+  "licence.account": {
+    "en": "Account",
+    "es": "Cuenta",
+    "de": "Konto",
+    "it": "Account"
+  },
+  "licence.account.address": {
+    "en": "Address",
+    "es": "Dirección",
+    "de": "Adresse",
+    "it": "Indirizzo"
+  },
+  "licence.account.cantFindAddress": {
+    "en": "Can't find your address? Ask the licence owner, or contact Thomson Software Solutions.",
+    "es": "¿No encuentra su dirección? Pregunte al titular de la licencia o póngase en contacto con Thomson Software Solutions.",
+    "de": "Sie finden Ihre Adresse nicht? Fragen Sie den Lizenzinhaber oder wenden Sie sich an Thomson Software Solutions.",
+    "it": "Non trova il suo indirizzo? Chieda al titolare della licenza oppure contatti Thomson Software Solutions."
+  },
+  "licence.account.choose": {
+    "en": "Choose the customer and address this computer is for, then select Licence this computer.",
+    "es": "Elija el cliente y la dirección de este ordenador y seleccione Activar la licencia en este ordenador.",
+    "de": "Wählen Sie den Kunden und die Adresse dieses Computers und dann Diesen Computer lizenzieren.",
+    "it": "Scelga il cliente e l'indirizzo di questo computer, poi selezioni Attiva la licenza su questo computer."
+  },
+  "licence.account.customer": {
+    "en": "Customer",
+    "es": "Cliente",
+    "de": "Kunde",
+    "it": "Cliente"
+  },
+  "licence.account.expired": {
+    "en": "This licence expired on {0}. Select Licence again to use another available licence from your account.",
+    "es": "Esta licencia caducó el {0}. Seleccione Volver a activar para usar otra licencia disponible de su cuenta.",
+    "de": "Diese Lizenz ist am {0} abgelaufen. Wählen Sie Erneut lizenzieren, um eine andere verfügbare Lizenz Ihres Kontos zu verwenden.",
+    "it": "Questa licenza è scaduta il {0}. Selezioni Attiva di nuovo per usare un'altra licenza disponibile del suo account."
+  },
+  "licence.account.noFreeLicenceHere": {
+    "en": "(no available licence)",
+    "es": "(sin licencia disponible)",
+    "de": "(keine verfügbare Lizenz)",
+    "it": "(nessuna licenza disponibile)"
+  },
+  "licence.account.ready": {
+    "en": "Select Licence this computer to use an available licence from your account.",
+    "es": "Seleccione Activar la licencia en este ordenador para usar una licencia disponible de su cuenta.",
+    "de": "Wählen Sie Diesen Computer lizenzieren, um eine verfügbare Lizenz Ihres Kontos zu verwenden.",
+    "it": "Selezioni Attiva la licenza su questo computer per usare una licenza disponibile del suo account."
+  },
+  "licence.account.relicence": {
+    "en": "Licence again",
+    "es": "Volver a activar",
+    "de": "Erneut lizenzieren",
+    "it": "Attiva di nuovo"
+  },
+  "licence.account.browserDone": {
+    "en": "Signed in. You can close this window and go back to the program.",
+    "es": "Sesión iniciada. Puede cerrar esta ventana y volver al programa.",
+    "de": "Angemeldet. Sie können dieses Fenster schließen und zum Programm zurückkehren.",
+    "it": "Accesso eseguito. Può chiudere questa finestra e tornare al programma."
+  },
+  "licence.account.browserFailed": {
+    "en": "Sign-in did not work. Please close this window and try again in the program.",
+    "es": "No se ha podido iniciar sesión. Cierre esta ventana y vuelva a intentarlo en el programa.",
+    "de": "Die Anmeldung hat nicht funktioniert. Bitte schließen Sie dieses Fenster und versuchen Sie es im Programm erneut.",
+    "it": "Accesso non riuscito. Chiuda questa finestra e riprovi nel programma."
+  },
+  "licence.account.cancelled": {
+    "en": "Sign-in cancelled.",
+    "es": "Inicio de sesión cancelado.",
+    "de": "Anmeldung abgebrochen.",
+    "it": "Accesso annullato."
+  },
+  "licence.account.failed": {
+    "en": "Sign-in did not work. Please try again.",
+    "es": "No se ha podido iniciar sesión. Inténtelo de nuevo.",
+    "de": "Die Anmeldung hat nicht funktioniert. Bitte versuchen Sie es erneut.",
+    "it": "Accesso non riuscito. Riprovi."
+  },
+  "licence.account.licenceThis": {
+    "en": "Licence this computer",
+    "es": "Activar la licencia en este ordenador",
+    "de": "Diesen Computer lizenzieren",
+    "it": "Attiva la licenza su questo computer"
+  },
+  "licence.account.licenceKey": {
+    "en": "Licence key: {0}",
+    "es": "Clave de licencia: {0}",
+    "de": "Lizenzschlüssel: {0}",
+    "it": "Chiave di licenza: {0}"
+  },
+  "licence.account.licensedAddress": {
+    "en": "Address: {0}",
+    "es": "Dirección: {0}",
+    "de": "Adresse: {0}",
+    "it": "Indirizzo: {0}"
+  },
+  "licence.account.licensedCustomer": {
+    "en": "Customer: {0}",
+    "es": "Cliente: {0}",
+    "de": "Kunde: {0}",
+    "it": "Cliente: {0}"
+  },
+  "licence.account.noAccount": {
+    "en": "Don't have an account? Ask the licence owner for an invite. If they do not have an account yet, please contact Thomson Software Solutions.",
+    "es": "¿No tiene una cuenta? Pida una invitación al titular de la licencia. Si aún no tiene una cuenta, póngase en contacto con Thomson Software Solutions.",
+    "de": "Sie haben kein Konto? Bitten Sie den Lizenzinhaber um eine Einladung. Wenn er noch kein Konto hat, wenden Sie sich bitte an Thomson Software Solutions.",
+    "it": "Non ha un account? Chieda un invito al titolare della licenza. Se non ha ancora un account, contatti Thomson Software Solutions."
+  },
+  "licence.account.noLicence": {
+    "en": "There is no available licence for this program on your account. Buy one, or deactivate the program on a computer that no longer needs it, then select Licence this computer.",
+    "es": "Su cuenta no tiene ninguna licencia disponible para este programa. Compre una o desactive el programa en un ordenador que ya no lo necesite y seleccione Activar la licencia en este ordenador.",
+    "de": "Ihr Konto hat keine verfügbare Lizenz für dieses Programm. Kaufen Sie eine oder deaktivieren Sie das Programm auf einem Computer, der es nicht mehr benötigt, und wählen Sie dann Diesen Computer lizenzieren.",
+    "it": "Il suo account non ha licenze disponibili per questo programma. Ne acquisti una, oppure disattivi il programma su un computer che non ne ha più bisogno, poi selezioni Attiva la licenza su questo computer."
+  },
+  "licence.account.noLicenceForAddress": {
+    "en": "There is no available licence for this program at this address. The available licences on your account are for other addresses.",
+    "es": "No hay ninguna licencia disponible para este programa en esta dirección. Las licencias disponibles de su cuenta son para otras direcciones.",
+    "de": "Für dieses Programm gibt es an dieser Adresse keine verfügbare Lizenz. Die verfügbaren Lizenzen Ihres Kontos gelten für andere Adressen.",
+    "it": "Non ci sono licenze disponibili per questo programma a questo indirizzo. Le licenze disponibili del suo account sono per altri indirizzi."
+  },
+  "licence.account.notActivated": {
+    "en": "This computer is not activated yet. Sign in with your Thomson Software Solutions account, or use a licence key or an activation code.",
+    "es": "Este ordenador aún no está activado. Inicie sesión con su cuenta de Thomson Software Solutions o utilice una clave de licencia o un código de activación.",
+    "de": "Dieser Computer ist noch nicht aktiviert. Melden Sie sich mit Ihrem Thomson Software Solutions-Konto an oder verwenden Sie einen Lizenzschlüssel oder Aktivierungscode.",
+    "it": "Questo computer non è ancora attivato. Acceda con il suo account Thomson Software Solutions oppure utilizzi una chiave di licenza o un codice di attivazione."
+  },
+  "licence.account.notLinked": {
+    "en": "Your account is not linked to a practice yet. Open the invite from Thomson Software Solutions, or contact them for help.",
+    "es": "Su cuenta aún no está vinculada a una consulta. Abra la invitación de Thomson Software Solutions o póngase en contacto con ellos.",
+    "de": "Ihr Konto ist noch keiner Praxis zugeordnet. Öffnen Sie die Einladung von Thomson Software Solutions oder wenden Sie sich an sie.",
+    "it": "Il suo account non è ancora collegato a uno studio. Apra l'invito di Thomson Software Solutions oppure li contatti per assistenza."
+  },
+  "licence.account.noLongerValid": {
+    "en": "This licence is no longer valid ({0}). Select Licence again to use another available licence from your account.",
+    "es": "Esta licencia ya no es válida ({0}). Seleccione Volver a activar para usar otra licencia disponible de su cuenta.",
+    "de": "Diese Lizenz ist nicht mehr gültig ({0}). Wählen Sie Erneut lizenzieren, um eine andere verfügbare Lizenz Ihres Kontos zu verwenden.",
+    "it": "Questa licenza non è più valida ({0}). Selezioni Attiva di nuovo per usare un'altra licenza disponibile del suo account."
+  },
+  "licence.account.signIn": {
+    "en": "Sign in",
+    "es": "Iniciar sesión",
+    "de": "Anmelden",
+    "it": "Accedi"
+  },
+  "licence.account.signInAgain": {
+    "en": "Your sign-in has expired. Please sign in again.",
+    "es": "Su sesión ha caducado. Vuelva a iniciar sesión.",
+    "de": "Ihre Anmeldung ist abgelaufen. Bitte melden Sie sich erneut an.",
+    "it": "L'accesso è scaduto. Acceda di nuovo."
+  },
+  "licence.account.signOut": {
+    "en": "Sign out",
+    "es": "Cerrar sesión",
+    "de": "Abmelden",
+    "it": "Esci"
+  },
+  "licence.account.signedInAs": {
+    "en": "Signed in as {0}",
+    "es": "Sesión iniciada como {0}",
+    "de": "Angemeldet als {0}",
+    "it": "Accesso eseguito come {0}"
+  },
+  "licence.account.signedInAsFor": {
+    "en": "Signed in as {0} ({1})",
+    "es": "Sesión iniciada como {0} ({1})",
+    "de": "Angemeldet als {0} ({1})",
+    "it": "Accesso eseguito come {0} ({1})"
+  },
+  "licence.account.signedOut": {
+    "en": "Signed out.",
+    "es": "Sesión cerrada.",
+    "de": "Abgemeldet.",
+    "it": "Disconnesso."
+  },
+  "licence.account.waiting": {
+    "en": "Waiting for you to sign in in your web browser…",
+    "es": "Esperando a que inicie sesión en el navegador web…",
+    "de": "Warten auf Ihre Anmeldung im Webbrowser…",
+    "it": "In attesa dell'accesso nel browser web…"
+  },
+  "licence.accountIntro": {
+    "en": "Sign in with your Thomson Software Solutions account. If there is an available licence for this program on your account, this computer is licensed straight away. Sign-in opens in your web browser and the computer must be connected to the internet.",
+    "es": "Inicie sesión con su cuenta de Thomson Software Solutions. Si su cuenta tiene una licencia disponible para este programa, este ordenador se activa en el acto. El inicio de sesión se abre en el navegador web y el ordenador debe estar conectado a internet.",
+    "de": "Melden Sie sich mit Ihrem Thomson Software Solutions-Konto an. Wenn Ihr Konto eine verfügbare Lizenz für dieses Programm hat, wird dieser Computer sofort lizenziert. Die Anmeldung öffnet sich in Ihrem Webbrowser, und der Computer muss mit dem Internet verbunden sein.",
+    "it": "Acceda con il suo account Thomson Software Solutions. Se il suo account ha una licenza disponibile per questo programma, questo computer viene attivato subito. L'accesso si apre nel browser web e il computer deve essere connesso a internet."
+  },
+  "licence.validNoExpiry": {
+    "en": "The licence is valid and doesn't expire.",
+    "es": "La licencia es válida y no caduca.",
+    "de": "Die Lizenz ist gültig und läuft nicht ab.",
+    "it": "La licenza è valida e non scade."
+  },
   "menu.about": {
     "en": "About",
     "es": "Acerca de",

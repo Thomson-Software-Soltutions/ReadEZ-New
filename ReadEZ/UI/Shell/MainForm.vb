@@ -296,6 +296,8 @@ Public Class MainForm
     Private Async Sub CheckLicenceInBackground()
         Dim ok As Boolean
         Try
+            ' The saved customer account sign-in, if any (quick, doesn't go online); only with the Account tab switched on
+            If AppHost.Admin IsNot Nothing AndAlso AppHost.Admin.AccountLicensing_Enabled Then Await AccountLicenceService.RestoreAsync()
             ok = Await LicenceService.CheckOnlineInBackgroundAsync()
         Catch ex As Exception
             Log.Warn("Background licence check: " & ex.Message)

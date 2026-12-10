@@ -56,6 +56,17 @@ Public Class LicenceData
     Public OL_PhoneHomeDays As Integer
     Public OL_LastCheckDate As Date
     Public OL_LicencedTo As String = ""
+    ''' <summary>
+    ''' Which licence server the online licence is on, so it is checked and deactivated where it was activated
+    ''' (LicenceServer): "thomson-cloud" (licence key, the old server) or "crm" (customer account sign-in, the new
+    ''' server). Empty in files from before this field existed = thomson-cloud. Left out of the file while empty,
+    ''' so those files keep their checksum.
+    ''' </summary>
+    <OmitWhenEmpty> Public OL_Server As String = ""
+    ''' <summary>A licence from the customer account sign-in: the customer and the address (one line) it is for, to show
+    ''' in the licence window. Empty for licence keys. Left out of the file while empty, as OL_Server.</summary>
+    <OmitWhenEmpty> Public OL_AccountCustomer As String = ""
+    <OmitWhenEmpty> Public OL_AccountAddress As String = ""
 
     Public Hostname As String = ""
 
@@ -135,7 +146,7 @@ Public NotInheritable Class LicenceService
     Private Shared Function CanRenewWithoutWindow() As Boolean
         Dim d = Data
         If d Is Nothing OrElse Not HostnameMatches OrElse d.LicenceMode OrElse Not HasOnlineActivation Then Return False
-        Return d.OL_ExpiryDate = Date.MinValue OrElse DaysUntil(d.OL_ExpiryDate) >= 0
+        Return NoExpiry(d.OL_ExpiryDate) OrElse DaysUntil(d.OL_ExpiryDate) >= 0
     End Function
 
     ''' <summary>Checks the online licence with the server at start-up (at most 10 seconds).</summary>
@@ -162,7 +173,7 @@ Public NotInheritable Class LicenceService
             Return Not exp.HasValue OrElse DaysUntil(exp.Value) < 0
         End If
         If Not HasOnlineActivation Then Return True
-        If d.OL_ExpiryDate <> Date.MinValue AndAlso DaysUntil(d.OL_ExpiryDate) < 0 Then Return True
+        If Not NoExpiry(d.OL_ExpiryDate) AndAlso DaysUntil(d.OL_ExpiryDate) < 0 Then Return True
         Return OfflineGraceDaysLeft <= 0
     End Function
 
@@ -176,7 +187,7 @@ Public NotInheritable Class LicenceService
             If Not exp.HasValue Then Return Nothing
             Return DaysUntil(exp.Value)
         End If
-        If Not HasOnlineActivation OrElse d.OL_ExpiryDate = Date.MinValue Then Return Nothing
+        If Not HasOnlineActivation OrElse NoExpiry(d.OL_ExpiryDate) Then Return Nothing
         Return DaysUntil(d.OL_ExpiryDate)
     End Function
 
@@ -185,7 +196,7 @@ Public NotInheritable Class LicenceService
         Dim d = Data
         If d Is Nothing Then Return Nothing
         If d.LicenceMode Then Return If(d.Act_Registered, ExpiryFromCode(d.Act_ActivationCode), Nothing)
-        If Not HasOnlineActivation OrElse d.OL_ExpiryDate = Date.MinValue Then Return Nothing
+        If Not HasOnlineActivation OrElse NoExpiry(d.OL_ExpiryDate) Then Return Nothing
         Return d.OL_ExpiryDate
     End Function
 
@@ -202,7 +213,7 @@ Public NotInheritable Class LicenceService
         If Not Guid.TryParse(d.OL_LicenceCode, key) OrElse Not Guid.TryParse(d.OL_ActivationClientToken, token) Then Return False
         Try
             Dim r = Await LicenceApiClient.CheckAsync(key, token)
-            If r.LicenceStatus = LicenceStatusType.Valid Then
+            If r.LicenceStatus = LicenceStatusType.Valid OrElse r.LicenceStatus = LicenceStatusType.Activated Then
                 d.OL_LastCheckDate = Date.Now
                 d.OL_LicencedTo = r.LicencedTo
                 d.OL_ExpiryDate = r.Termination
@@ -329,6 +340,14 @@ Public NotInheritable Class LicenceService
 
 #Region "Status"
 
+    ''' <summary>
+    ''' True for an online licence with no expiry date: the server sends none (the new server, for a licence that never
+    ''' expires) or 0001-01-01. Such a licence never expires.
+    ''' </summary>
+    Public Shared Function NoExpiry(termination As Date) As Boolean
+        Return termination.Year <= 1
+    End Function
+
     ''' <summary>Whole days from now until the date (negative once it has passed), counted as before (DateDiff).</summary>
     Public Shared Function DaysUntil(d As Date) As Integer
         Return CInt(Math.Truncate((d - Date.Now).TotalDays))
@@ -371,6 +390,30 @@ Public NotInheritable Class LicenceService
         HostnameMatches = True
         Save()
     End Sub
+
+    ''' <summary>
+    ''' Saves an online activation the server has just made: with a licence key or from the customer account (both in
+    ''' the licence window). `server` is where it was made (LicenceServer), so it is
+    ''' checked and deactivated there; accountCustomer/accountAddress say what an account licence is for ("" for keys).
+    ''' Returns False if the licence file can't be written.
+    ''' </summary>
+    Public Shared Function SaveOnlineActivation(email As String, keyText As String, r As ActivationStatus, server As String,
+                                                Optional accountCustomer As String = "", Optional accountAddress As String = "") As Boolean
+        Dim d = Data
+        d.OL_Registered = True
+        d.OL_LicenceCode = keyText
+        d.OL_ActivationClientToken = r.ActivationToken.ToString()
+        d.OL_Email = email
+        d.OL_Server = server
+        d.OL_AccountCustomer = accountCustomer
+        d.OL_AccountAddress = accountAddress
+        d.OL_ExpiryDate = r.Termination
+        d.OL_PhoneHomeDays = r.NextCheckRequiredDays
+        d.OL_LastCheckDate = Date.Now
+        If r.LicencedTo <> "" Then d.OL_LicencedTo = r.LicencedTo
+        d.Demo_Count = 0
+        Return Save()
+    End Function
 
     Public Shared Sub SwitchMode(offline As Boolean)
         Data.Act_Registered = False
@@ -515,6 +558,80 @@ Public Class LicenceServerUnavailableException
 End Class
 
 ''' <summary>
+''' The two licence servers. For now both are used, each for its own licences (LicenceData.OL_Server):
+'''   thomson-cloud  licensing.thomson-cloud.com: the old server. Licence keys (licence window > Online licence).
+'''   crm            crm-api.thomson-software-solutions.com: the new server (crm-licensing-api). Licences activated by
+'''                  signing in with a customer account (licence window > Account, /desktop/v1), then checked and
+'''                  deactivated through its SOAP licence service, which works like the old one.
+''' They don't share a database, so a licence is always checked on the server it was activated on. Eventually the
+''' old address will be redirected to the new server.
+''' </summary>
+Public NotInheritable Class LicenceServer
+    Private Sub New()
+    End Sub
+
+    Public Const ThomsonCloud As String = "thomson-cloud"
+    Public Const Crm As String = "crm"
+
+    Public Const ThomsonCloudAddress As String = "https://licensing.thomson-cloud.com"
+    Public Const CrmLiveAddress As String = "https://crm-api.thomson-software-solutions.com"
+
+    ''' <summary>
+    ''' Debug builds only: set this environment variable to use another server instead of the new (crm) one, e.g. the
+    ''' local crm-licensing-api (https://localhost:3000). Licence keys still go to the old server. Release builds
+    ''' always use the live servers, so a copy of the program can't be pointed at a server that says every licence
+    ''' is valid.
+    ''' </summary>
+    Public Const EnvironmentVariable As String = "TSS_LICENCE_SERVER"
+
+    Private Shared ReadOnly _crmAddress As String = ChooseCrmAddress()
+
+    ''' <summary>The new (crm) server's address, no trailing slash.</summary>
+    Public Shared ReadOnly Property CrmAddress As String
+        Get
+            Return _crmAddress
+        End Get
+    End Property
+
+    ''' <summary>The server the saved online licence is on (thomson-cloud for licences from before OL_Server).</summary>
+    Public Shared ReadOnly Property OfCurrentLicence As String
+        Get
+            Return If(LicenceService.Data?.OL_Server = Crm, Crm, ThomsonCloud)
+        End Get
+    End Property
+
+    ''' <summary>The SOAP licence service on a server, its addresses tried in turn (the old one also over plain HTTP, as before).</summary>
+    Public Shared Function SoapEndpoints(server As String) As String()
+        Const soapPath As String = "/v/1/licenceAPI.svc"
+        If server = Crm Then Return {_crmAddress & soapPath}
+        Return {ThomsonCloudAddress & soapPath, "http://licensing.thomson-cloud.com" & soapPath}
+    End Function
+
+    ''' <summary>The customer account sign-in API on the new server (desktopApi.ts in crm-licensing-api).</summary>
+    Public Shared ReadOnly Property DesktopApi As String
+        Get
+            Return _crmAddress & "/desktop/v1"
+        End Get
+    End Property
+
+    Private Shared Function ChooseCrmAddress() As String
+#If DEBUG Then
+        Dim other = Environment.GetEnvironmentVariable(EnvironmentVariable)
+        If Not String.IsNullOrWhiteSpace(other) Then
+            Dim parsed As Uri = Nothing
+            If Uri.TryCreate(other.Trim(), UriKind.Absolute, parsed) AndAlso (parsed.Scheme = Uri.UriSchemeHttps OrElse parsed.Scheme = Uri.UriSchemeHttp) Then
+                Dim chosen = parsed.GetLeftPart(UriPartial.Authority)
+                Log.Warn($"Licence server: {chosen} ({EnvironmentVariable}, Debug build) instead of {CrmLiveAddress}")
+                Return chosen
+            End If
+            Log.Warn($"Licence server: {EnvironmentVariable} is not an http(s) address ('{other}'), using {CrmLiveAddress}")
+        End If
+#End If
+        Return CrmLiveAddress
+    End Function
+End Class
+
+''' <summary>
 ''' Calls the Thomson licence server. The previous version used a WCF service reference; .NET 8
 ''' has no built-in WCF client, so the three SOAP calls are made directly with HttpClient.
 ''' </summary>
@@ -522,37 +639,36 @@ Public NotInheritable Class LicenceApiClient
     Private Sub New()
     End Sub
 
-    Private Shared ReadOnly Endpoints As String() = {
-        "https://licensing.thomson-cloud.com/v/1/licenceAPI.svc",
-        "http://licensing.thomson-cloud.com/v/1/licenceAPI.svc"}
-
     Private Shared ReadOnly Http As New HttpClient With {.Timeout = TimeSpan.FromSeconds(20)}
     Private Shared ReadOnly NsSoap As XNamespace = "http://schemas.xmlsoap.org/soap/envelope/"
     Private Shared ReadOnly NsTemp As XNamespace = "http://tempuri.org/"
     Private Shared ReadOnly NsDto As XNamespace = "http://schemas.datacontract.org/2004/07/Thomson.licencing"
 
+    ''' <summary>Activates with a licence key: always on the old server (account licences are activated through /desktop/v1).</summary>
     Public Shared Function ActivateAsync(email As String, licenceKey As Guid) As Task(Of ActivationStatus)
-        Return CallAsync("ActivateLicence",
+        Return CallAsync(LicenceServer.ThomsonCloud, "ActivateLicence",
                          New XElement(NsTemp + "productToken", LicenceService.ProductToken),
                          New XElement(NsTemp + "email", email),
                          New XElement(NsTemp + "licenceToken", licenceKey.ToString()))
     End Function
 
-    Public Shared Function DeactivateAsync(licenceKey As Guid, activationToken As Guid) As Task(Of ActivationStatus)
-        Return CallAsync("DeactivateLicence",
+    ''' <summary>Deactivates on the given server, or (Nothing) on the server of the saved licence.</summary>
+    Public Shared Function DeactivateAsync(licenceKey As Guid, activationToken As Guid, Optional server As String = Nothing) As Task(Of ActivationStatus)
+        Return CallAsync(If(server, LicenceServer.OfCurrentLicence), "DeactivateLicence",
                          New XElement(NsTemp + "productToken", LicenceService.ProductToken),
                          New XElement(NsTemp + "licenceToken", licenceKey.ToString()),
                          New XElement(NsTemp + "activationClientToken", activationToken.ToString()))
     End Function
 
-    Public Shared Function CheckAsync(licenceKey As Guid, activationToken As Guid) As Task(Of ActivationStatus)
-        Return CallAsync("LicenceCheck",
+    ''' <summary>Checks on the given server, or (Nothing) on the server of the saved licence.</summary>
+    Public Shared Function CheckAsync(licenceKey As Guid, activationToken As Guid, Optional server As String = Nothing) As Task(Of ActivationStatus)
+        Return CallAsync(If(server, LicenceServer.OfCurrentLicence), "LicenceCheck",
                          New XElement(NsTemp + "productToken", LicenceService.ProductToken),
                          New XElement(NsTemp + "licenceToken", licenceKey.ToString()),
                          New XElement(NsTemp + "activationClientToken", activationToken.ToString()))
     End Function
 
-    Private Shared Async Function CallAsync(operation As String, ParamArray args As XElement()) As Task(Of ActivationStatus)
+    Private Shared Async Function CallAsync(server As String, operation As String, ParamArray args As XElement()) As Task(Of ActivationStatus)
         Dim envelope As New XDocument(
             New XElement(NsSoap + "Envelope",
                 New XAttribute(XNamespace.Xmlns + "s", NsSoap),
@@ -561,7 +677,7 @@ Public NotInheritable Class LicenceApiClient
         Dim body = envelope.ToString(SaveOptions.DisableFormatting)
 
         Dim lastError As Exception = Nothing
-        For Each url In Endpoints
+        For Each url In LicenceServer.SoapEndpoints(server)
             Try
                 Using req As New HttpRequestMessage(HttpMethod.Post, url)
                     req.Content = New StringContent(body, Text.Encoding.UTF8, "text/xml")
@@ -583,7 +699,7 @@ Public NotInheritable Class LicenceApiClient
                 lastError = ex      ' not a SOAP reply (e.g. a proxy or Wi-Fi sign-in page)
             End Try
         Next
-        Log.Warn($"Licence server {operation}: {lastError?.Message}")
+        Log.Warn($"Licence server ({server}) {operation}: {lastError?.Message}")
         Throw New LicenceServerUnavailableException(lastError)
     End Function
 

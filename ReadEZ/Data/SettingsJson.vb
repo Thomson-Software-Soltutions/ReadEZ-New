@@ -13,6 +13,15 @@ Imports System.Text.Json.Nodes
 '   Unknown or invalid values are skipped so an older or hand-edited file never stops start-up.
 ' ====================================================================================================
 
+''' <summary>
+''' On a settings field: the field is left out of the file while it is Nothing or "". So a field added later
+''' doesn't change files written before it existed (the licence file's checksum covers the whole file).
+''' </summary>
+<AttributeUsage(AttributeTargets.Field)>
+Public NotInheritable Class OmitWhenEmptyAttribute
+    Inherits Attribute
+End Class
+
 Public NotInheritable Class SettingsJson
     Private Sub New()
     End Sub
@@ -22,7 +31,10 @@ Public NotInheritable Class SettingsJson
     Public Shared Function Write(obj As Object) As String
         Dim root As New JsonObject()
         For Each f In obj.GetType().GetFields(BindingFlags.Public Or BindingFlags.Instance)
-            root(f.Name) = ToNode(f.GetValue(obj))
+            Dim v = f.GetValue(obj)
+            If (v Is Nothing OrElse (TypeOf v Is String AndAlso DirectCast(v, String) = "")) AndAlso
+               f.IsDefined(GetType(OmitWhenEmptyAttribute), False) Then Continue For
+            root(f.Name) = ToNode(v)
         Next
         Return root.ToJsonString(New JsonSerializerOptions With {.WriteIndented = True,
                                  .TypeInfoResolver = New Serialization.Metadata.DefaultJsonTypeInfoResolver(),

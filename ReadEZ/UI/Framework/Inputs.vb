@@ -654,6 +654,87 @@ Public Class ThemedComboBox
     End Sub
 End Class
 
+''' <summary>
+''' A drop-down list that looks like a TextField: the same height, a one-pixel border (two in the accent colour while
+''' it has the focus or is open) and a chevron. Windows draws a flat combo box's own border and arrow so faintly that
+''' they can't be seen on a light page, so the closed control is painted here over what Windows drew. The open list is
+''' drawn by ThemedComboBox.
+''' </summary>
+Public Class FieldComboBox
+    Inherits ThemedComboBox
+
+    Private Const WM_PAINT As Integer = &HF
+
+    Public Sub New()
+        ItemHeight = 28         ' closed height about 34, as a TextField
+        Margin = New Padding(0, 0, 0, 12)
+    End Sub
+
+    Protected Overrides Sub WndProc(ByRef m As Message)
+        MyBase.WndProc(m)
+        If m.Msg = WM_PAINT AndAlso IsHandleCreated Then PaintField()
+    End Sub
+
+    Private Sub PaintField()
+        Dim p = ThemeManager.Current
+        Dim r = ClientRectangle
+        Using g = Graphics.FromHwnd(Handle)
+            Using b As New SolidBrush(p.InputBack)
+                g.FillRectangle(b, r)
+            End Using
+            Dim pad = LogicalToDeviceUnits(8)
+            Dim chevronWidth = LogicalToDeviceUnits(30)
+            If SelectedIndex >= 0 Then
+                TextRenderer.DrawText(g, GetItemText(SelectedItem), Font, New Rectangle(pad, 0, r.Width - pad - chevronWidth, r.Height),
+                                      If(Enabled, p.Ink, p.Disabled),
+                                      TextFormatFlags.VerticalCenter Or TextFormatFlags.Left Or TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPrefix)
+            End If
+            If Fonts.Icon IsNot Nothing Then
+                TextRenderer.DrawText(g, Glyphs.ChevronDown, Fonts.Icon, New Rectangle(r.Width - chevronWidth, 0, chevronWidth - LogicalToDeviceUnits(4), r.Height),
+                                      If(Enabled, p.Muted, p.Disabled), TextFormatFlags.VerticalCenter Or TextFormatFlags.HorizontalCenter)
+            End If
+            Dim active = Enabled AndAlso (Focused OrElse DroppedDown)
+            Using pen As New Pen(If(active, p.Primary, p.Border), If(active, 2, 1))
+                If active Then
+                    g.DrawRectangle(pen, 1, 1, r.Width - 2, r.Height - 2)
+                Else
+                    g.DrawRectangle(pen, 0, 0, r.Width - 1, r.Height - 1)
+                End If
+            End Using
+        End Using
+    End Sub
+
+    Protected Overrides Sub OnGotFocus(e As EventArgs)
+        MyBase.OnGotFocus(e)
+        Invalidate()
+    End Sub
+
+    Protected Overrides Sub OnLostFocus(e As EventArgs)
+        MyBase.OnLostFocus(e)
+        Invalidate()
+    End Sub
+
+    Protected Overrides Sub OnDropDown(e As EventArgs)
+        MyBase.OnDropDown(e)
+        Invalidate()
+    End Sub
+
+    Protected Overrides Sub OnDropDownClosed(e As EventArgs)
+        MyBase.OnDropDownClosed(e)
+        Invalidate()
+    End Sub
+
+    Protected Overrides Sub OnSelectedIndexChanged(e As EventArgs)
+        MyBase.OnSelectedIndexChanged(e)
+        Invalidate()
+    End Sub
+
+    Protected Overrides Sub OnEnabledChanged(e As EventArgs)
+        MyBase.OnEnabledChanged(e)
+        Invalidate()
+    End Sub
+End Class
+
 #End Region
 
 #Region "Colour and font pickers"

@@ -348,6 +348,13 @@ Public NotInheritable Class ThemeManager
                 If l.BackColor <> Color.Transparent AndAlso Not back.IsEmpty Then l.BackColor = back
                 l.ForeColor = If(LabelStyle.IsMuted(l), If(isNav, p.NavMuted, p.Muted), fore)
             End If
+            ' Links in the accent colour (the Windows default blue is hard to read in the dark scheme)
+            Dim link = TryCast(c, LinkLabel)
+            If link IsNot Nothing Then
+                link.LinkColor = p.Primary
+                link.VisitedLinkColor = p.Primary
+                link.ActiveLinkColor = p.PrimaryPressed
+            End If
         ElseIf TypeOf c Is TextBox OrElse TypeOf c Is RichTextBox OrElse TypeOf c Is NumericUpDown OrElse
                TypeOf c Is ListBox OrElse TypeOf c Is ComboBox OrElse TypeOf c Is DateTimePicker OrElse
                TypeOf c Is MaskedTextBox Then

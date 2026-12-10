@@ -34,6 +34,14 @@ Public NotInheritable Class AdminSettings
     End Function
 #End Region
 
+#Region "Licensing"
+    ''' <summary>
+    ''' Licence window > Account: licensing by signing in to a customer account. Off until the CRM is ready, so only
+    ''' staff who switch it on in Admin see it. (A computer already licensed that way still shows the tab.)
+    ''' </summary>
+    Public AccountLicensing_Enabled As Boolean = False
+#End Region
+
 #Region "Updates"
 
     ''' <summary>Address of update.json; blank = UpdateService.DefaultUpdateUrl.</summary>

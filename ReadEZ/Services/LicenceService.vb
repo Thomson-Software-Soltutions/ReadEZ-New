@@ -213,7 +213,7 @@ Public NotInheritable Class LicenceService
         If Not Guid.TryParse(d.OL_LicenceCode, key) OrElse Not Guid.TryParse(d.OL_ActivationClientToken, token) Then Return False
         Try
             Dim r = Await LicenceApiClient.CheckAsync(key, token)
-            If r.LicenceStatus = LicenceStatusType.Valid Then
+            If r.LicenceStatus = LicenceStatusType.Valid OrElse r.LicenceStatus = LicenceStatusType.Activated Then
                 d.OL_LastCheckDate = Date.Now
                 d.OL_LicencedTo = r.LicencedTo
                 d.OL_ExpiryDate = r.Termination
